@@ -1,0 +1,285 @@
+diff --git a/.dockerignore b/.dockerignore
+index dacfc94..361fb7e 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -12,3 +12,5 @@ media/
+ static/
+ 
+ .secret_key
++
++.desk
+diff --git a/.gitignore b/.gitignore
+index 5881a73..ffc916e 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,3 +5,5 @@ __pycache__/
+ db.sqlite3
+ 
+ .secret_key
++
++.desk/
+diff --git a/api/management/__init__.py b/api/management/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/api/management/commands/__init__.py b/api/management/commands/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/api/management/commands/desk_sync.py b/api/management/commands/desk_sync.py
+new file mode 100644
+index 0000000..0d6f9f5
+--- /dev/null
++++ b/api/management/commands/desk_sync.py
+@@ -0,0 +1,91 @@
++"""Swaps drafts with the private helloprobash-drafts repository. The host script runs this every minute.
++
++  drafts/<id>/draft.json, photo.jpg   written here: what Musa saved, and its state
++  ready/<id>.json, ready/<id>.jpg     written by Claude: the finished news. "action" is publish, review or ask
++  index.json                          written here: category names and recent titles
++"""
++import base64, hashlib, json, re, shutil, time
++from pathlib import Path
++from django.core.management.base import BaseCommand
++from django.utils import timezone
++from api.models import Category, Draft, Post
++from api.views import draft_state
++
++def write(path, data):
++    data = data if isinstance(data, bytes) else data.encode()
++    if not path.exists() or path.read_bytes() != data:
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++
++class Command(BaseCommand):
++    def add_arguments(self, parser):
++        parser.add_argument('folder')
++
++    def handle(self, *args, **options):
++        root = Path(options['folder'])
++        for f in sorted((root / 'ready').glob('*.json')):
++            draft = Draft.objects.filter(pk=f.stem).first() if re.fullmatch(r'\d{1,9}', f.stem) else None
++            if not draft:
++                continue
++            photo = f.with_suffix('.jpg')
++            raw = f.read_bytes() + (photo.read_bytes() if photo.exists() else b'')
++            digest = hashlib.sha256(raw).hexdigest()
++            if digest == draft.done_hash:
++                continue
++            draft.done_hash = digest
++            try:
++                self.use(draft, json.loads(f.read_text(encoding='utf-8')), photo)
++            except Exception as e:
++                draft.note = f'সমস্যা: {e}'[:300]
++                self.stderr.write(f'{f.name}: {e}')
++            draft.save()
++        self.export(root)
++
++    def use(self, draft, d, photo):
++        action = d.get('action')
++        if action == 'ask':  # something is missing; he sees the question under the draft
++            draft.note = str(d.get('note') or '')[:300]
++            return
++        if action not in ('publish', 'review'):
++            raise ValueError('unknown action')
++        title, content = str(d.get('title') or '').strip(), str(d.get('content') or '').strip()
++        category = Category.objects.filter(name=d.get('category')).first()
++        if not title or len(title) > 250 or not content or len(content) > 50000 or not category:
++            raise ValueError('title, content or category is missing')
++        image = photo.read_bytes() if photo.exists() else b''
++        if image[:2] != b'\xff\xd8' or len(image) > 2_000_000:
++            raise ValueError('photo is missing')
++        values = {'title': title, 'content': content, 'category': category, 'excerpt': str(d.get('excerpt') or '')[:400] or None,
++                  'image': 'data:image/jpeg;base64,' + base64.b64encode(image).decode(), 'reporter': str(d.get('reporter') or 'হ্যালো প্রবাস ডেস্ক')[:255]}
++        draft.note = ''
++        if draft.post:  # a correction to news made from this draft
++            for k, v in values.items():
++                setattr(draft.post, k, v)
++            if action == 'publish' and draft.post.status != 'published':
++                draft.post.status, draft.post.created_at, draft.post.published_date = 'published', timezone.now(), timezone.now()
++            draft.post.save()
++            return
++        slug = re.sub(r'[^\w\u0980-\u09FF-]', '', re.sub(r'\s+', '-', title)).lower()[:200]
++        live = action == 'publish'
++        draft.post = Post.objects.create(**values, slug=f'{slug}-{int(time.time() * 1000)}', author=draft.author or Post.objects.first().author,
++                                         status='published' if live else 'pending', published_date=timezone.now() if live else None)
++
++    def export(self, root):
++        keep = set()
++        for d in Draft.objects.select_related('post').order_by('-pk')[:60]:
++            keep.add(str(d.pk))
++            state, folder = draft_state(d), root / 'drafts' / str(d.pk)
++            info = {'id': d.pk, 'state': state, 'text': d.text, 'has_photo': bool(d.image), 'note': d.note, 'saved_at': d.created_at.isoformat()}
++            if d.post:
++                info.update(title=d.post.title, url=f'https://helloprobash.com/news/{d.post.slug}')
++            write(folder / 'draft.json', json.dumps(info, ensure_ascii=False, indent=1) + '\n')
++            if d.image:
++                write(folder / 'photo.jpg', base64.b64decode(d.image.split(',', 1)[1]))
++            else:
++                (folder / 'photo.jpg').unlink(missing_ok=True)
++        for base in ('drafts', 'ready'):
++            for f in (root / base).glob('*') if (root / base).exists() else []:
++                if f.name.split('.')[0].isdigit() and f.name.split('.')[0] not in keep:
++                    shutil.rmtree(f) if f.is_dir() else f.unlink()
++        recent = Post.objects.filter(status='published').order_by('-created_at').values_list('title', flat=True)[:40]
++        write(root / 'index.json', json.dumps({'categories': list(Category.objects.values_list('name', flat=True)), 'recent_titles': list(recent)}, ensure_ascii=False, indent=1) + '\n')
+diff --git a/api/migrations/0010_draft.py b/api/migrations/0010_draft.py
+new file mode 100644
+index 0000000..4c3144f
+--- /dev/null
++++ b/api/migrations/0010_draft.py
+@@ -0,0 +1,53 @@
++# Generated by Django 4.2.30 on 2026-12-22 09:19
++
++from django.conf import settings
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("api", "0009_reporter_photo"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="Draft",
++            fields=[
++                (
++                    "id",
++                    models.BigAutoField(
++                        auto_created=True,
++                        primary_key=True,
++                        serialize=False,
++                        verbose_name="ID",
++                    ),
++                ),
++                ("text", models.TextField(blank=True, default="")),
++                ("image", models.TextField(blank=True, default="")),
++                ("done_hash", models.CharField(blank=True, default="", max_length=64)),
++                ("note", models.CharField(blank=True, default="", max_length=300)),
++                ("created_at", models.DateTimeField(auto_now_add=True)),
++                (
++                    "author",
++                    models.ForeignKey(
++                        null=True,
++                        on_delete=django.db.models.deletion.SET_NULL,
++                        related_name="drafts",
++                        to=settings.AUTH_USER_MODEL,
++                    ),
++                ),
++                (
++                    "post",
++                    models.ForeignKey(
++                        blank=True,
++                        null=True,
++                        on_delete=django.db.models.deletion.SET_NULL,
++                        related_name="drafts",
++                        to="api.post",
++                    ),
++                ),
++            ],
++        ),
++    ]
+diff --git a/api/models.py b/api/models.py
+index caae475..9ca9881 100644
+--- a/api/models.py
++++ b/api/models.py
+@@ -136,3 +136,14 @@ class DailyStat(models.Model):
+ 
+     def __str__(self):
+         return f"Stats for {self.date}"
++
++
++class Draft(models.Model):
++    """Musa's rough news from his phone. Claude turns it into a post; see management/commands/desk_sync.py."""
++    text = models.TextField(blank=True, default='')
++    image = models.TextField(blank=True, default='')  # base64 JPG, as he took it
++    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='drafts')
++    post = models.ForeignKey(Post, on_delete=models.SET_NULL, null=True, blank=True, related_name='drafts')
++    done_hash = models.CharField(max_length=64, blank=True, default='')  # the finished version already used
++    note = models.CharField(max_length=300, blank=True, default='')  # a question or problem, shown to him
++    created_at = models.DateTimeField(auto_now_add=True)
+diff --git a/api/urls.py b/api/urls.py
+index 91b6f1a..e32fa07 100644
+--- a/api/urls.py
++++ b/api/urls.py
+@@ -42,6 +42,10 @@ urlpatterns = [
+     path('epapers/<int:pk>', views.EPaperDetailView.as_view()),
+     path('epapers/<int:pk>/page.jpg', views.epaper_page),
+ 
++    # Rough drafts
++    path('drafts', views.DraftsView.as_view()),
++    path('drafts/<int:pk>', views.DraftView.as_view()),
++
+     # Reporters
+     path('reporter/profile', views.reporter_profile),
+     path('reporter/posts', views.ReporterPostsView.as_view()),
+diff --git a/api/views.py b/api/views.py
+index 6732255..54f6734 100644
+--- a/api/views.py
++++ b/api/views.py
+@@ -8,7 +8,7 @@ from django.db.models import Q, Case, When, Value, BooleanField
+ from django.http import HttpResponse, Http404
+ from django.utils import timezone
+ import base64, hashlib, re, time
+-from .models import User, Category, Post, Setting, ContactMessage, Subscriber, Video, EPaper, DailyStat
++from .models import Draft, User, Category, Post, Setting, ContactMessage, Subscriber, Video, EPaper, DailyStat
+ from .serializers import REPORTER_DOMAIN, UserSerializer, CategorySerializer, PostSerializer, SettingSerializer, ContactMessageSerializer, SubscriberSerializer, VideoSerializer, EPaperSerializer
+ 
+ class IsStaff(BasePermission):
+@@ -797,3 +797,55 @@ class ReporterPostView(views.APIView):
+         if p:
+             p.delete()
+         return Response(format_response(True, data={}))
++
++
++# --- Rough drafts from the admin's phone ---
++def draft_state(d):
++    if d.post:
++        return {'published': 'published', 'pending': 'review', 'rejected': 'review'}.get(d.post.status, 'waiting')
++    return 'removed' if d.done_hash and not d.note else 'waiting'
++
++def draft_input(data):
++    text, image = str(data.get('text') or '').strip(), str(data.get('image') or '')
++    if not text:
++        return None, 'খবরের লেখাটা দিন।'
++    if len(text) > 30000 or len(image) > 3_000_000:
++        return None, 'লেখা বা ছবি বেশি বড়।'
++    if image and not re.match(r'data:image/jpeg;base64,[A-Za-z0-9+/=]+$', image):
++        return None, 'ছবিটা নেওয়া গেল না, অন্য ছবি দিন।'
++    return (text, image), None
++
++class DraftsView(views.APIView):
++    permission_classes = [IsStaff]
++
++    def get(self, request):
++        drafts = Draft.objects.select_related('post').defer('post__image', 'post__content').order_by('-pk')[:40]
++        return Response(format_response(True, data=[{
++            'id': d.pk, 'text': d.text, 'image': d.image, 'state': draft_state(d), 'note': d.note, 'created_at': d.created_at,
++            'title': d.post.title if d.post else '', 'slug': d.post.slug if d.post else '', 'post': d.post_id,
++        } for d in drafts]))
++
++    def post(self, request):
++        values, error = draft_input(request.data)
++        if error:
++            return Response(format_response(False, message=error), status=status.HTTP_400_BAD_REQUEST)
++        d = Draft.objects.create(text=values[0], image=values[1], author=request.user)
++        return Response(format_response(True, data={'id': d.pk}), status=status.HTTP_201_CREATED)
++
++class DraftView(views.APIView):
++    permission_classes = [IsStaff]
++
++    def put(self, request, pk):
++        d = Draft.objects.filter(pk=pk, post=None).first()
++        if not d:
++            return Response(format_response(False, message='এই ড্রাফট পোস্ট হয়ে গেছে।'), status=status.HTTP_404_NOT_FOUND)
++        values, error = draft_input(request.data)
++        if error:
++            return Response(format_response(False, message=error), status=status.HTTP_400_BAD_REQUEST)
++        d.text, d.image, d.note, d.done_hash = values[0], values[1], '', ''
++        d.save()
++        return Response(format_response(True, data={'id': d.pk}))
++
++    def delete(self, request, pk):
++        Draft.objects.filter(pk=pk).delete()  # the post, if there is one, stays
++        return Response(format_response(True, data={}))
