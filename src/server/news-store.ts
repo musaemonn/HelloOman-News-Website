@@ -15,7 +15,7 @@ const RECENT = 15;
 
 interface ApiPost {
   id: number | string; slug?: string; title?: string; content?: string; excerpt?: string | null; image?: string | null;
-  reporter?: string | null; published_date?: string | null; created_at?: string | null; category?: { name?: string } | null; status?: string;
+  reporter?: string | null; reporter_photo?: string; published_date?: string | null; created_at?: string | null; category?: { name?: string } | null; status?: string;
 }
 interface Stored { key: string; article: NewsArticle; time: number }
 interface Photo { type: string; body: Buffer; name: string }
@@ -43,15 +43,16 @@ function photoUrl(key: string, image?: string | null): string {
   return `/media/news/${name}`;
 }
 
+const forget = (key: string) => { S.posts.delete(key); S.photos.delete(key); S.photos.delete(`r${key}`); };
 function put(p: ApiPost) {
   const key = String(p.id);
-  if (p.status && p.status !== "published") { S.posts.delete(key); S.photos.delete(key); return; }
+  if (p.status && p.status !== "published") { forget(key); return; }
   const when = p.published_date || p.created_at || new Date().toISOString();
   const text = p.content || "";
   S.posts.set(key, { key, time: new Date(when).getTime() || 0, article: {
     id: p.slug || key, title: p.title || "", category: p.category?.name || "সর্বশেষ", image: photoUrl(key, p.image),
     date: formatDate(when), excerpt: p.excerpt || (text ? text.substring(0, 150) + "..." : ""), content: text,
-    reporter: p.reporter || "", published_date: when,
+    reporter: p.reporter || "", reporterPhoto: p.reporter_photo ? photoUrl(`r${key}`, p.reporter_photo) : undefined, published_date: when,
   } });
 }
 function sort() { S.sorted = [...S.posts.values()].sort((a, b) => b.time - a.time || Number(b.key) - Number(a.key)).map((x) => x.article); }
@@ -61,7 +62,7 @@ async function refresh(full: boolean) {
   if (!Array.isArray(data)) throw new Error("Unexpected API answer");
   if (full && data.length) {
     const alive = new Set(data.map((p) => String(p.id)));
-    for (const k of S.posts.keys()) if (!alive.has(k)) { S.posts.delete(k); S.photos.delete(k); }
+    for (const k of S.posts.keys()) if (!alive.has(k)) forget(k);
   }
   data.forEach(put); sort();
   S.recentAt = Date.now(); if (full) S.fullAt = S.recentAt;

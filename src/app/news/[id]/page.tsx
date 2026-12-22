@@ -1,3 +1,4 @@
+import ReporterBadge from "@/components/ReporterBadge";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -122,10 +123,12 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
                 </h1>
 
                 <div className="flex flex-wrap items-center gap-4 md:gap-8 text-sm text-slate-500 mb-8 border-y border-slate-100 dark:border-slate-800 py-3">
+                  {article.reporterPhoto ? <ReporterBadge name={article.reporter!} photo={article.reporterPhoto} /> : (
                   <div className="flex items-center gap-2">
                     <User size={16} />
                     <span>{article.reporter ? `রিপোর্টার: ${article.reporter}` : "সম্পাদক: মুসা ইমন"}</span>
                   </div>
+                  )}
                   <div className="flex items-center gap-2">
                     <Calendar size={16} />
                     <time dateTime={article.published_date}>{article.date}</time>

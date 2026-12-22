@@ -37,7 +37,7 @@ export default async function EPaperPage({ searchParams }: Props) {
               </div>
               <a href={now.image_url!} target="_blank" aria-label="বড় করে দেখুন">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={now.image_url!} alt={now.title} width={1600} height={2000} className="w-full h-auto rounded-md shadow-lg bg-white" />
+                <img src={now.image_url!} alt={now.title} width={1600} height={2100} className="w-full h-auto rounded-md shadow-lg bg-white" />
               </a>
             </>
           )}
@@ -48,7 +48,7 @@ export default async function EPaperPage({ searchParams }: Props) {
                 {rest.map((p) => (
                   <a key={p.id} href={`/epaper?d=${p.date}`} className="block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image_url!} alt="" width={1600} height={2000} loading="lazy" className="w-full h-auto rounded border border-slate-300 bg-white" />
+                    <img src={p.image_url!} alt="" width={1600} height={2100} loading="lazy" className="w-full h-auto rounded border border-slate-300 bg-white" />
                     <span className="block text-center text-sm mt-1 text-foreground">{formatDate(p.date)}</span>
                   </a>
                 ))}

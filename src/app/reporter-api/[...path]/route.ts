@@ -15,7 +15,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
   if (path === "logout" && method === "POST") { const r = NextResponse.json({ success: true }); r.cookies.set(COOKIE, "", { ...cookie, maxAge: 0 }); return r; }
 
   const login = path === "login" && method === "POST";
-  const target = login ? "auth/login" : path === "me" && method === "GET" ? "auth/me" : path === "categories" && method === "GET" ? "categories"
+  const target = login ? "auth/login" : path === "me" && method === "GET" ? "auth/me" : path === "profile" && method === "PUT" ? "reporter/profile" : path === "categories" && method === "GET" ? "categories"
     : path === "posts" && ["GET", "POST"].includes(method) ? "reporter/posts" : /^posts\/\d+$/.test(path) && ["GET", "PUT", "DELETE"].includes(method) ? `reporter/${path}` : null;
   if (!target) return no("পাওয়া যায়নি", 404);
   const token = req.cookies.get(COOKIE)?.value;
@@ -28,7 +28,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
     const j = await r.json();
     if (login && r.ok) {
       if (j.data?.role !== "reporter") return no("এটা প্রতিনিধিদের পাতা। অ্যাডমিন হলে admin.helloprobash.com এ লগইন করুন।", 403);
-      const ok = NextResponse.json({ success: true, data: { name: j.data.name, designation: j.data.designation } });
+      const ok = NextResponse.json({ success: true, data: j.data && { name: j.data.name, designation: j.data.designation, photo: j.data.photo, login_id: j.data.login_id } });
       ok.cookies.set(COOKIE, j.data.token, { ...cookie, maxAge: 30 * 86400 }); return ok;
     }
     if (path === "me" && r.ok && j.data?.role !== "reporter") return no("লগইন করুন", 401);

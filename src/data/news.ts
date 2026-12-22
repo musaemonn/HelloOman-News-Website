@@ -7,6 +7,7 @@ export interface NewsArticle {
   excerpt?: string;
   content?: string;
   reporter?: string;
+  reporterPhoto?: string;
   published_date?: string;
 }
 
