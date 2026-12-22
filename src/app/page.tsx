@@ -4,7 +4,7 @@ import HeroSection from "@/components/HeroSection";
 import CategorySection from "@/components/CategorySection";
 import Footer from "@/components/Footer";
 import BreakingNews from "@/components/BreakingNews";
-import CategoryQuickLinks from "@/components/CategoryQuickLinks";
+import YourAdHere from "@/components/YourAdHere";
 import LatestNewsList from "@/components/LatestNewsList";
 import VideoGalleryHome from "@/components/VideoGalleryHome";
 import MusaflyAd from "@/components/MusaflyAd";
@@ -34,8 +34,8 @@ export default async function Home() {
 
         <HeroSection topNews={topNews} trendingNews={trendingNews} />
         
-        {/* Mobile Quick Links */}
-        <CategoryQuickLinks />
+        {/* Ad space for sale */}
+        <YourAdHere />
         
         {/* Ad Space */}
         {/* <MusaflyAd /> */}

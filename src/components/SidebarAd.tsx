@@ -8,7 +8,7 @@ interface SidebarAdProps {
 
 export default function SidebarAd({ adSlot, className = "" }: SidebarAdProps) {
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full empty:hidden ${className}`}>
       <GoogleAd 
         adSlot={adSlot} 
         adFormat="rectangle" 

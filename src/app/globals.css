@@ -74,3 +74,9 @@ body {
     padding-bottom: 65px; /* Space for mobile bottom nav */
   }
 }
+
+/* Hello Probash Sheba banner: two lines take turns */
+.sheba-line { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: sheba-line 7s ease-in-out infinite both; }
+.sheba-line-2 { animation-delay: -3.5s; }
+@keyframes sheba-line { 0% { opacity: 0; transform: translateY(10px); } 7%, 45% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .sheba-line { animation: none; } .sheba-line-2 { display: none; } }

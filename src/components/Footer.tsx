@@ -120,7 +120,7 @@ export default function Footer() {
               <ul className="space-y-3">
                 <li><Link href="/about" className="text-sm text-slate-400 hover:text-brand transition-colors">আমাদের সম্পর্কে</Link></li>
                 <li><Link href="/contact" className="text-sm text-slate-400 hover:text-brand transition-colors">যোগাযোগ করুন</Link></li>
-                <li><Link href="#" className="text-sm text-slate-400 hover:text-brand transition-colors">বিজ্ঞাপন দিন</Link></li>
+                <li><a href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" target="_blank" rel="noopener noreferrer" className="text-sm text-slate-400 hover:text-brand transition-colors">বিজ্ঞাপন দিন</a></li>
                 <li><Link href="/privacy" className="text-sm text-slate-400 hover:text-brand transition-colors">গোপনীয়তা নীতি</Link></li>
                 <li><Link href="/terms" className="text-sm text-slate-400 hover:text-brand transition-colors">ব্যবহারের শর্তাবলী</Link></li>
               </ul>
@@ -138,24 +138,24 @@ export default function Footer() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Mail size={18} className="text-brand shrink-0" />
-                  <span className="text-sm text-slate-400 overflow-hidden text-ellipsis" style={{ wordBreak: 'break-all' }}>helloshebaofficial@gmail.com</span>
+                  <a href="mailto:info@helloprobash.com" className="text-sm text-slate-400 hover:text-brand" style={{ wordBreak: 'break-all' }}>info@helloprobash.com</a>
                 </li>
                 <li className="flex items-center gap-2">
                   <Phone size={18} className="text-brand shrink-0" />
-                  <span className="text-sm text-slate-400">+968 78147442</span>
+                  <a href="tel:+96894578538" className="text-sm text-slate-400 hover:text-brand">+968 94578538</a>
                 </li>
               </ul>
               
               <div className="mt-6 pt-6 border-t border-slate-800">
                 <h4 className="text-sm font-bold text-white mb-3">বিজ্ঞাপনের জন্য যোগাযোগ করুন</h4>
                 <a 
-                  href="https://wa.me/96878147442?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" 
+                  href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-slate-400 hover:text-brand transition-colors"
                 >
                   <MessageCircle size={18} className="text-brand shrink-0" />
-                  <span>+968 78147442 (WhatsApp)</span>
+                  <span>+968 94578538 (WhatsApp)</span>
                 </a>
               </div>
             </div>
@@ -168,10 +168,7 @@ export default function Footer() {
       <div className="border-t border-slate-800 pt-6 mt-6">
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} হ্যালো প্রবাস। সর্বস্বত্ব সংরক্ষিত।</p>
-          <div className="text-right">
-            <p>ডেভেলপমেন্ট পার্টনার: মুসাফ্লাই আইটি</p>
-            <p className="mt-1 font-medium">Developed by Hello Oman Tech</p>
-          </div>
+          <p className="font-medium">Developed by <a href="https://probashtech.com" target="_blank" rel="noopener" className="text-white font-bold hover:text-brand">Probash Tech</a></p>
         </div>
       </div>
     </footer>

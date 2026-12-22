@@ -75,23 +75,26 @@ export default function Header() {
 
       {/* Main Header */}
       <div className="container mx-auto px-4 py-3 md:py-4">
-        <div className="flex justify-between items-center gap-2">
-          {/* Mobile Menu Button */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          {/* Left side: menu button on phones, empty on computers so the logo stays in the centre */}
+          <div>
           <button 
+            aria-label="মেনু"
             className="md:hidden p-2 -ml-2 text-foreground shrink-0"
             onClick={() => setIsMobileMenuOpen(true)}
           >
             <Menu size={24} />
           </button>
+          </div>
 
           {/* Logo */}
-          <Link href="/" className="flex flex-col items-center mx-auto md:mx-0 shrink-0">
+          <Link href="/" className="flex flex-col items-center shrink-0">
             <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
               <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
           </Link>
 
           {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-4 justify-self-end">
             <button 
               onClick={() => setIsSearchOpen(true)}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
@@ -107,7 +110,7 @@ export default function Header() {
           </div>
 
           {/* Mobile Search & Bell */}
-          <div className="md:hidden flex items-center gap-1 relative">
+          <div className="md:hidden flex items-center gap-1 relative justify-self-end">
             <button 
               onClick={() => setIsSearchOpen(true)}
               className="p-2 text-foreground"

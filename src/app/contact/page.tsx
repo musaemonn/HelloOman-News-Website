@@ -89,7 +89,7 @@ export default function ContactPage() {
                     <div>
                       <h3 className="font-bold text-lg text-foreground mb-2">ফোন</h3>
                       <p className="text-slate-600 dark:text-slate-400 text-sm">
-                        ওমান: +968 78147442
+                        ওমান: +968 94578538
                       </p>
                     </div>
                   </div>
@@ -103,7 +103,7 @@ export default function ContactPage() {
                     <div>
                       <h3 className="font-bold text-lg text-foreground mb-2">ইমেইল</h3>
                       <p className="text-slate-600 dark:text-slate-400 text-sm">
-                        helloshebaofficial@gmail.com
+                        info@helloprobash.com
                       </p>
                     </div>
                   </div>

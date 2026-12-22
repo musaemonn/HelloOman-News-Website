@@ -109,7 +109,7 @@ export default function TermsPage() {
                   এই শর্তাবলী সম্পর্কে কোনো প্রশ্ন থাকলে আমাদের সাথে যোগাযোগ করুন:
                 </p>
                 <p className="bg-slate-100 dark:bg-slate-800 p-4 rounded-lg mt-4">
-                  <strong>ইমেইল:</strong> legal@helloomanbangla.com<br />
+                  <strong>ইমেইল:</strong> info@helloprobash.com<br />
                   <strong>ঠিকানা:</strong> রুই, মাস্কাট, সালতানাত অফ ওমান
                 </p>
               </div>
