@@ -15,28 +15,23 @@ export default function ContactPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    setIsSubmitting(false);
-    setIsSuccess(true);
-
-    // Reset form after 3 seconds
-    setTimeout(() => {
-      setIsSuccess(false);
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-      });
-    }, 3000);
+    setError("");
+    try {
+      const r = await fetch("/api/contacts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData) });
+      if (!r.ok) throw new Error();
+      setIsSuccess(true);
+      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch {
+      setError("বার্তা যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp করুন: +968 94578538");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -136,6 +131,7 @@ export default function ContactPage() {
                             type="text"
                             id="name"
                             name="name"
+                            maxLength={255}
                             value={formData.name}
                             onChange={handleChange}
                             required
@@ -152,6 +148,7 @@ export default function ContactPage() {
                             type="email"
                             id="email"
                             name="email"
+                            maxLength={254}
                             value={formData.email}
                             onChange={handleChange}
                             required
@@ -170,6 +167,7 @@ export default function ContactPage() {
                             type="tel"
                             id="phone"
                             name="phone"
+                            maxLength={50}
                             value={formData.phone}
                             onChange={handleChange}
                             className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:border-brand transition-colors"
@@ -207,6 +205,7 @@ export default function ContactPage() {
                         <textarea
                           id="message"
                           name="message"
+                            maxLength={5000}
                           value={formData.message}
                           onChange={handleChange}
                           required
@@ -216,6 +215,7 @@ export default function ContactPage() {
                         ></textarea>
                       </div>
 
+                      {error && <p role="alert" className="rounded-lg bg-red-100 text-red-900 px-4 py-3">{error}</p>}
                       <button
                         type="submit"
                         disabled={isSubmitting}

@@ -27,9 +27,9 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-slate-950 text-slate-400 pt-16 pb-8 border-t-[4px] border-brand mt-12">
+    <footer className="bg-slate-950 text-slate-400 pt-10 pb-4 border-t-[4px] border-brand mt-12">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           
           {/* About Column */}
           <div className="space-y-4 lg:col-span-1">
@@ -60,7 +60,7 @@ export default function Footer() {
 
           {/* Newsletter Column */}
           <div className="lg:col-span-1">
-            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <span className="w-2 h-6 bg-brand rounded-sm"></span> নিউজলেটার
             </h3>
             <p className="text-sm text-slate-400 mb-4">
@@ -92,7 +92,7 @@ export default function Footer() {
 
           {/* Categories */}
           <div className="lg:col-span-1">
-            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <span className="w-2 h-6 bg-brand rounded-sm"></span> সংবাদ বিভাগ
             </h3>
             <ul className="grid grid-cols-2 gap-y-3 gap-x-4">
@@ -114,7 +114,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-4 md:col-span-2 lg:col-span-2">
             {/* Quick Links */}
             <div>
-              <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <span className="w-2 h-6 bg-brand rounded-sm"></span> প্রয়োজনীয় লিংক
               </h3>
               <ul className="space-y-3">
@@ -129,7 +129,7 @@ export default function Footer() {
 
             {/* Contact */}
             <div>
-              <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <span className="w-2 h-6 bg-brand rounded-sm"></span> যোগাযোগ
               </h3>
               <ul className="space-y-4">
@@ -158,8 +158,8 @@ export default function Footer() {
       </div>
       
       {/* Copyright */}
-      <div className="border-t border-slate-800 pt-6 mt-6">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+      <div className="border-t border-slate-800 pt-4 mt-6">
+        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-1 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} হ্যালো প্রবাস। সর্বস্বত্ব সংরক্ষিত।</p>
           <p className="font-medium">Developed by <a href="https://probashtech.com" target="_blank" rel="noopener" className="text-white font-bold hover:text-brand">Probash Tech</a></p>
         </div>
