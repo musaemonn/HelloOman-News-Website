@@ -120,7 +120,8 @@ export default function Footer() {
               <ul className="space-y-3">
                 <li><Link href="/about" className="text-sm text-slate-400 hover:text-brand transition-colors">আমাদের সম্পর্কে</Link></li>
                 <li><Link href="/contact" className="text-sm text-slate-400 hover:text-brand transition-colors">যোগাযোগ করুন</Link></li>
-                <li><a href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" target="_blank" rel="noopener noreferrer" className="text-sm text-slate-400 hover:text-brand transition-colors">বিজ্ঞাপন দিন</a></li>
+                <li><Link href="/reporter" className="text-sm text-slate-400 hover:text-brand transition-colors">খবর পাঠান</Link></li>
+                <li><Link href="/epaper" className="text-sm text-slate-400 hover:text-brand transition-colors">ই-পেপার</Link></li>
                 <li><Link href="/privacy" className="text-sm text-slate-400 hover:text-brand transition-colors">গোপনীয়তা নীতি</Link></li>
                 <li><Link href="/terms" className="text-sm text-slate-400 hover:text-brand transition-colors">ব্যবহারের শর্তাবলী</Link></li>
               </ul>
@@ -144,20 +145,12 @@ export default function Footer() {
                   <Phone size={18} className="text-brand shrink-0" />
                   <a href="tel:+96894578538" className="text-sm text-slate-400 hover:text-brand">+968 94578538</a>
                 </li>
+                <li className="flex items-start gap-2">
+                  <MessageCircle size={18} className="text-brand shrink-0 mt-0.5" />
+                  <a href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" target="_blank" rel="noopener noreferrer" className="text-sm text-slate-400 hover:text-brand">বিজ্ঞাপনের জন্য WhatsApp করুন</a>
+                </li>
               </ul>
               
-              <div className="mt-6 pt-6 border-t border-slate-800">
-                <h4 className="text-sm font-bold text-white mb-3">বিজ্ঞাপনের জন্য যোগাযোগ করুন</h4>
-                <a 
-                  href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-slate-400 hover:text-brand transition-colors"
-                >
-                  <MessageCircle size={18} className="text-brand shrink-0" />
-                  <span>+968 94578538 (WhatsApp)</span>
-                </a>
-              </div>
             </div>
           </div>
           

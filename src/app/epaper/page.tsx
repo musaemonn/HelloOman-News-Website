@@ -1,128 +1,59 @@
-"use client";
-
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { BookOpen, Download, ExternalLink, Calendar } from "lucide-react";
-import Image from "next/image";
-import { useState, useEffect } from "react";
+import { formatDate } from "@/data/news";
+import PaperButtons from "./PaperButtons";
 
-interface EPaper {
-  _id: string;
-  title: string;
-  date: string;
-  pdf_url: string;
-  thumbnail: string;
-  created_at: string;
+export const dynamic = "force-dynamic";
+interface Paper { id: number; title: string; date: string; image_url: string | null; created_at: string }
+
+/** Only pages made with today's design (they carry their own image). Made in the admin panel, /epapers. */
+async function papers(): Promise<Paper[]> {
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://46.225.103.236:8000/api"}/epapers`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    return ((await r.json()).data as Paper[]).filter((p) => p.image_url).map((p) => ({ ...p, image_url: `${p.image_url}?v=${Date.parse(p.created_at)}` }));
+  } catch { return []; }
+}
+const pick = (list: Paper[], d?: string) => list.find((p) => p.date === d) || list[0];
+type Props = { searchParams: Promise<{ d?: string }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const p = pick(await papers(), (await searchParams).d), title = p?.title || "ই-পেপার | হ্যালো প্রবাস";
+  return { title, description: "হ্যালো প্রবাস দৈনিক ই-পেপার। এক পাতায় প্রবাসের সব খবর।", openGraph: { title, images: p ? [`https://helloprobash.com${p.image_url}`] : undefined } };
 }
 
-export default function EPaperPage() {
-  const [epapers, setEpapers] = useState<EPaper[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchEpapers = async () => {
-      try {
-        const res = await fetch('/api/epapers');
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data)) {
-          setEpapers(data.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch epapers:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchEpapers();
-  }, []);
-
-  const latestEpaper = epapers.length > 0 ? epapers[0] : null;
-  const previousEpapers = epapers.length > 1 ? epapers.slice(1) : [];
-
+export default async function EPaperPage({ searchParams }: Props) {
+  const list = await papers(), now = pick(list, (await searchParams).d), rest = list.filter((p) => p !== now);
   return (
     <>
       <Header />
-      <main className="flex-1 bg-slate-50 py-8 min-h-[calc(100vh-200px)]">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-3 mb-8 border-b border-slate-200 pb-4">
-            <div className="bg-brand text-white p-2 rounded-lg">
-              <BookOpen size={24} />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900">ই-পেপার গ্যালারি</h1>
-          </div>
-
-          {loading ? (
-            <div className="text-center py-12 text-slate-500">লোড হচ্ছে...</div>
-          ) : epapers.length === 0 ? (
-            <div className="text-center py-12 text-slate-500">কোনো ই-পেপার পাওয়া যায়নি।</div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Latest Epaper - Main Focus */}
-              <div className="lg:col-span-2">
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                  <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <div>
-                      <h2 className="font-bold text-lg text-slate-900">{latestEpaper?.title}</h2>
-                      <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
-                        <Calendar size={14} /> {latestEpaper?.date}
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <a href={latestEpaper?.pdf_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-dark transition-colors">
-                        <BookOpen size={16} /> পড়ুন
-                      </a>
-                      <a href={latestEpaper?.pdf_url} download className="flex items-center gap-2 bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-300 transition-colors">
-                        <Download size={16} />
-                      </a>
-                    </div>
-                  </div>
-                  <div className="p-6 flex justify-center bg-slate-100/50">
-                    <a href={latestEpaper?.pdf_url} target="_blank" rel="noreferrer" className="block relative w-full max-w-md shadow-2xl transition-transform hover:scale-[1.02] duration-300 group">
-                      <div className="aspect-[1/1.4] relative bg-white border border-slate-200">
-                        {latestEpaper?.thumbnail && (
-                          <Image src={latestEpaper.thumbnail} alt={latestEpaper?.title || 'E-paper'} fill className="object-cover" />
-                        )}
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <div className="bg-white text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2">
-                            <ExternalLink size={20} /> সম্পূর্ণ পত্রিকা পড়ুন
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                </div>
+      <main className="flex-1 bg-slate-100 dark:bg-slate-950 py-5 md:py-8 min-h-[70vh]">
+        <div className="container mx-auto px-3 md:px-4 max-w-4xl">
+          {!now ? <p className="text-center py-20 text-lg text-foreground">আজকের ই-পেপার শিগগিরই আসছে।</p> : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h1 className="text-xl md:text-2xl font-bold text-foreground">ই-পেপার, {formatDate(now.date)}</h1>
+                <PaperButtons image={now.image_url!} date={now.date} title={now.title} />
               </div>
-
-              {/* Previous Epapers - Sidebar */}
-              {previousEpapers.length > 0 && (
-                <div>
-                  <h3 className="font-bold text-lg text-slate-900 mb-4 pb-2 border-b border-slate-200">পূর্ববর্তী ই-পেপারসমূহ</h3>
-                  <div className="space-y-4">
-                    {previousEpapers.map(epaper => (
-                      <div key={epaper._id} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm flex gap-4 hover:border-brand/30 transition-colors group">
-                        <div className="w-24 h-32 relative flex-shrink-0 border border-slate-100 shadow-sm overflow-hidden bg-slate-50">
-                          {epaper.thumbnail && <Image src={epaper.thumbnail} alt={epaper.title} fill className="object-cover group-hover:scale-105 transition-transform" />}
-                        </div>
-                        <div className="flex flex-col justify-between py-1">
-                          <div>
-                            <h4 className="font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-brand transition-colors">{epaper.title}</h4>
-                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-1.5"><Calendar size={12} /> {epaper.date}</p>
-                          </div>
-                          <div className="flex gap-2 mt-2">
-                             <a href={epaper.pdf_url} target="_blank" rel="noreferrer" className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded font-medium transition-colors">
-                               পড়ুন
-                             </a>
-                             <a href={epaper.pdf_url} download className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded transition-colors">
-                               <Download size={14} />
-                             </a>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+              <a href={now.image_url!} target="_blank" aria-label="বড় করে দেখুন">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={now.image_url!} alt={now.title} width={1600} height={2000} className="w-full h-auto rounded-md shadow-lg bg-white" />
+              </a>
+            </>
+          )}
+          {rest.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-bold text-foreground mb-4">আগের ই-পেপার</h2>
+              <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+                {rest.map((p) => (
+                  <a key={p.id} href={`/epaper?d=${p.date}`} className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.image_url!} alt="" width={1600} height={2000} loading="lazy" className="w-full h-auto rounded border border-slate-300 bg-white" />
+                    <span className="block text-center text-sm mt-1 text-foreground">{formatDate(p.date)}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </main>

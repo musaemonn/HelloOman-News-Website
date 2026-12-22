@@ -80,3 +80,6 @@ body {
 .sheba-line-2 { animation-delay: -3.5s; }
 @keyframes sheba-line { 0% { opacity: 0; transform: translateY(10px); } 7%, 45% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .sheba-line { animation: none; } .sheba-line-2 { display: none; } }
+.roky-move { animation: roky-move 5s ease-in-out infinite; }
+@keyframes roky-move { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .roky-move { animation: none; } }

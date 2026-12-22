@@ -100,7 +100,7 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <Header />
       <main className="container mx-auto px-4 py-8">

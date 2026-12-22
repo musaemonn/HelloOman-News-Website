@@ -9,6 +9,7 @@ import LatestNewsList from "@/components/LatestNewsList";
 import VideoGalleryHome from "@/components/VideoGalleryHome";
 import MusaflyAd from "@/components/MusaflyAd";
 import HelloOmanAd from "@/components/HelloOmanAd";
+import RokyAd from "@/components/RokyAd";
 import GoogleAd from "@/components/GoogleAd";
 import { listNews } from "@/server/news-store";
 
@@ -61,6 +62,8 @@ export default async function Home() {
           articles={omanNews} 
           categoryLink="/category/ওমান"
         />
+
+        <RokyAd />
         
         <CategorySection 
           title="প্রবাস" 

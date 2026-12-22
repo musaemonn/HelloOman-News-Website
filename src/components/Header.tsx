@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, MapPin, Calendar, Mail, Send, X, Bell } from "lucide-react";
+import { Menu, Search, MapPin, Calendar, Mail, Send, X, Bell, PenLine } from "lucide-react";
 import { FaFacebook, FaTwitter } from "react-icons/fa";
 import { CATEGORIES } from "@/data/news";
 import NewsletterModal from "./NewsletterModal";
@@ -89,12 +89,15 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex flex-col items-center shrink-0">
-            <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
+            <Image src="/images/logo.png" loading="eager" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
               <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
           </Link>
 
           {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center space-x-4 justify-self-end">
+          <div className="hidden md:flex items-center space-x-3 justify-self-end">
+            <Link href="/reporter" className="flex items-center gap-2 px-4 py-2 border border-brand text-brand hover:bg-brand hover:text-white rounded-full transition-colors font-medium text-sm whitespace-nowrap">
+              <PenLine size={16} /> খবর পাঠান
+            </Link>
             <button 
               onClick={() => setIsSearchOpen(true)}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
@@ -237,6 +240,9 @@ export default function Header() {
 
           {/* Scrollable Content */}
           <div className="overflow-y-auto flex-1 min-h-0 py-2">
+            <Link href="/reporter" onClick={() => setIsMobileMenuOpen(false)} className="mx-5 my-2 flex items-center justify-center gap-2 rounded-xl border-2 border-brand text-brand font-bold py-3">
+              <PenLine size={18} /> খবর পাঠান
+            </Link>
             {/* Categories Section */}
             <div className="mb-1">
               <h3 className="px-5 py-3 text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
