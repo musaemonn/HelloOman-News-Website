@@ -1,0 +1,27 @@
+#!/bin/bash
+# Admin panel (newspaper e-paper, contact messages) and website. Starts from the untouched panel kept earlier.
+set -uo pipefail
+P=/root/news-dashboard; T=$(date +%Y%m%d-%H%M); K=/root/backup-panel-$T; O=/root/backup-news-20261222-0823/panel
+S=https://raw.githubusercontent.com/musaemonn/HelloOman-News-Website/4107ca2c1d78cebbe67a255e31e3557145272a9b/ops
+say(){ echo "[$(date +%T)] $*"; }; die(){ say "FAILED: $*"; exit 1; }
+code(){ curl -s -m 40 -o /dev/null -w '%{http_code}' "$@"; }
+clear; mkdir -p $K; [ -f $O/package.json ] || die "no original panel"
+for f in backend3.patch panel3.patch deploy-site3.sh; do curl -fsS -o $K/$f $S/$f || die "download $f"; done
+cp -a $P $K/panel && docker tag news-dashboard-web:latest news-dashboard-web:before-$T || die backup
+B=/var/www/news_backend; C=news_backend-web-1; A8=http://127.0.0.1:8000/api
+(cd $B && git apply --check $K/backend3.patch) || die "backend patch does not fit"
+docker exec news_backend-db-1 pg_dump -U postgres news_db | gzip > $K/db.sql.gz; [ $(stat -c %s $K/db.sql.gz) -gt 1000000 ] || die "database backup"
+cp -a $B $K/backend; say "backup in $K"
+undo(){ say "BACKEND GOING BACK: $1"; docker exec $C python manage.py migrate api 0008_reporters_and_epaper_image 2>&1 | tail -1; cp -a $K/backend/api/. $B/api/; rm -f $B/api/migrations/0009_reporter_photo.py; docker restart $C >/dev/null; exit 1; }
+(cd $B && git apply $K/backend3.patch) || undo patch
+docker exec $C python manage.py migrate api 2>&1 | tail -1; docker exec $C python manage.py makemigrations --check --dry-run api >/dev/null 2>&1 || undo migration
+docker restart $C >/dev/null; for i in $(seq 15); do sleep 2; [ "$(code "$A8/posts?limit=1")" = 200 ] && break; done
+R="$(code "$A8/posts?limit=1") $(code $A8/categories) $(code -X PUT $A8/reporter/profile) $(code $A8/users)"; say "backend answers: $R"; [ "$R" = "200 200 401 401" ] || undo "wrong answers"
+back(){ say "PANEL GOING BACK: $1"; rm -rf $P; cp -a $K/panel $P; docker tag news-dashboard-web:before-$T news-dashboard-web:latest; (cd $P && docker compose up -d --no-build); exit 1; }
+rm -rf $P && cp -a $O $P && cd $P && git apply $K/panel3.patch || back patch
+say "building admin panel"; docker compose build > /tmp/panel-build.log 2>&1 || { tail -12 /tmp/panel-build.log; back build; }
+docker compose up -d >> /tmp/panel-build.log 2>&1; sleep 8; A=http://127.0.0.1:3001
+R="$(code $A/login) $(code $A/messages) $(code $A/quick) $(code $A/manifest.webmanifest) $(code $A/app/icon-512.png) $(code $A/reporters) $(code $A/review) $(code $A/epaper/kalpurush.ttf) $(code $A/epaper/ad-banner.png) $(code $A/api/categories) $(code $A/api/contacts)"
+say "panel answers: $R"; [ "$R" = "200 200 200 200 200 200 200 200 200 200 401" ] || back "wrong answers"
+bash $K/deploy-site3.sh; say "contact $(code http://127.0.0.1:3000/contact) reporter $(code http://127.0.0.1:3000/reporter) form $(code -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3000/api/contacts) (400 = connected)"
+say "ALL DONE"
