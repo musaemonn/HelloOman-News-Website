@@ -4,16 +4,14 @@ import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, MapPin, Calendar, Mail, Send, X, Bell, PenLine } from "lucide-react";
-import { FaFacebook, FaTwitter } from "react-icons/fa";
+import { Menu, Search, MapPin, Calendar, X, Bell, PenLine } from "lucide-react";
 import { CATEGORIES } from "@/data/news";
-import NewsletterModal from "./NewsletterModal";
+import Socials from "./Socials";
 import { useTheme } from "./ThemeProvider";
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const router = useRouter();
@@ -65,10 +63,7 @@ export default function Header() {
             </span>
           </div>
           <div className="flex items-center space-x-4">
-            <Link href="#" className="hover:text-gray-300 transition-colors"><FaFacebook size={16} /></Link>
-            <Link href="#" className="hover:text-gray-300 transition-colors"><FaTwitter size={16} /></Link>
-            <Link href="#" className="hover:text-gray-300 transition-colors"><Mail size={16} /></Link>
-            <Link href="#" className="hover:text-gray-300 transition-colors"><Send size={16} /></Link>
+            <Socials item="hover:text-gray-300 transition-colors" size={16} />
           </div>
         </div>
       </div>
@@ -103,12 +98,6 @@ export default function Header() {
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
             >
               <Search size={20} className="text-foreground" />
-            </button>
-            <button 
-              onClick={() => setIsNewsletterOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white rounded-full transition-colors font-medium text-sm"
-            >
-              <Mail size={16} /> নিউজলেটার
             </button>
           </div>
 
@@ -239,7 +228,7 @@ export default function Header() {
           </div>
 
           {/* Scrollable Content */}
-          <div className="overflow-y-auto flex-1 min-h-0 py-2">
+          <div className="overflow-y-auto flex-1 min-h-0 pt-2 pb-24">
             <Link href="/reporter" onClick={() => setIsMobileMenuOpen(false)} className="mx-5 my-2 flex items-center justify-center gap-2 rounded-xl border-2 border-brand text-brand font-bold py-3">
               <PenLine size={18} /> খবর পাঠান
             </Link>
@@ -314,34 +303,11 @@ export default function Header() {
                 🌐 সোশ্যাল মিডিয়া
               </h3>
               <div className="flex items-center gap-3">
-                <a href="#" className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all shadow-sm">
-                  <FaFacebook size={19} />
-                </a>
-                <a href="#" className="w-11 h-11 rounded-full bg-sky-50 dark:bg-sky-900/20 text-sky-600 dark:text-sky-400 flex items-center justify-center hover:bg-sky-500 hover:text-white transition-all shadow-sm">
-                  <FaTwitter size={19} />
-                </a>
-                <a href="#" className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all shadow-sm">
-                  <Mail size={19} />
-                </a>
-                <a href="#" className="w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center hover:bg-purple-600 hover:text-white transition-all shadow-sm">
-                  <Send size={19} />
-                </a>
+                <Socials item="w-11 h-11 rounded-full bg-brand/10 text-brand flex items-center justify-center hover:bg-brand hover:text-white transition-colors" size={19} />
               </div>
             </div>
           </div>
 
-          {/* Footer Button */}
-          <div className="p-4 border-t-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-            <button 
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsNewsletterOpen(true);
-              }}
-              className="flex items-center justify-center gap-2 w-full py-3.5 bg-gradient-to-r from-brand to-brand-dark text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all active:scale-95"
-            >
-              <Mail size={20} /> নিউজলেটার সাবস্ক্রাইব
-            </button>
-          </div>
         </div>
       </div>
       
@@ -386,8 +352,6 @@ export default function Header() {
         </div>
       )}
       
-      {/* Newsletter Modal */}
-      <NewsletterModal isOpen={isNewsletterOpen} onClose={() => setIsNewsletterOpen(false)} />
     </header>
   );
 }
