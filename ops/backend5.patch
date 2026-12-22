@@ -1,0 +1,145 @@
+diff --git a/.dockerignore b/.dockerignore
+index 361fb7e..bc2f4bf 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -14,3 +14,4 @@ static/
+ .secret_key
+ 
+ .desk
++.claude_fire
+diff --git a/.gitignore b/.gitignore
+index ffc916e..660d2e4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -7,3 +7,4 @@ db.sqlite3
+ .secret_key
+ 
+ .desk/
++.claude_fire
+diff --git a/api/management/commands/desk_sync.py b/api/management/commands/desk_sync.py
+index 0d6f9f5..01a54e5 100644
+--- a/api/management/commands/desk_sync.py
++++ b/api/management/commands/desk_sync.py
+@@ -29,8 +29,8 @@ class Command(BaseCommand):
+                 continue
+             photo = f.with_suffix('.jpg')
+             raw = f.read_bytes() + (photo.read_bytes() if photo.exists() else b'')
+-            digest = hashlib.sha256(raw).hexdigest()
+-            if digest == draft.done_hash:
++            digest = hashlib.sha256(raw).hexdigest()[:40]
++            if draft.done_hash in (digest, 'post:' + digest):
+                 continue
+             draft.done_hash = digest
+             try:
+@@ -38,6 +38,8 @@ class Command(BaseCommand):
+             except Exception as e:
+                 draft.note = f'সমস্যা: {e}'[:300]
+                 self.stderr.write(f'{f.name}: {e}')
++            if draft.post:
++                draft.done_hash = 'post:' + digest
+             draft.save()
+         self.export(root)
+ 
+diff --git a/api/urls.py b/api/urls.py
+index e32fa07..3f88ac5 100644
+--- a/api/urls.py
++++ b/api/urls.py
+@@ -44,6 +44,8 @@ urlpatterns = [
+ 
+     # Rough drafts
+     path('drafts', views.DraftsView.as_view()),
++    path('drafts/go', views.drafts_go),
++    path('drafts/connect', views.drafts_connect),
+     path('drafts/<int:pk>', views.DraftView.as_view()),
+ 
+     # Reporters
+diff --git a/api/views.py b/api/views.py
+index 54f6734..cf91369 100644
+--- a/api/views.py
++++ b/api/views.py
+@@ -7,7 +7,8 @@ from django.core.cache import cache
+ from django.db.models import Q, Case, When, Value, BooleanField
+ from django.http import HttpResponse, Http404
+ from django.utils import timezone
+-import base64, hashlib, re, time
++from django.conf import settings
++import base64, hashlib, json, re, time, urllib.error, urllib.request
+ from .models import Draft, User, Category, Post, Setting, ContactMessage, Subscriber, Video, EPaper, DailyStat
+ from .serializers import REPORTER_DOMAIN, UserSerializer, CategorySerializer, PostSerializer, SettingSerializer, ContactMessageSerializer, SubscriberSerializer, VideoSerializer, EPaperSerializer
+ 
+@@ -803,7 +804,56 @@ class ReporterPostView(views.APIView):
+ def draft_state(d):
+     if d.post:
+         return {'published': 'published', 'pending': 'review', 'rejected': 'review'}.get(d.post.status, 'waiting')
+-    return 'removed' if d.done_hash and not d.note else 'waiting'
++    return 'removed' if d.done_hash.startswith('post:') else 'waiting'
++
++FIRE_URL = 'https://api.anthropic.com/v1/claude_code/routines/trig_01Dah7MUS3hiMZwDEFw9TjcQ/fire'
++FIRE_TOKEN = settings.BASE_DIR / '.claude_fire'  # can only start this one task; never sent back to a browser
++
++def desk_info():
++    """Whether the button is connected, and whether Claude is at work (a run is given 25 minutes)."""
++    v = getattr(Setting.objects.filter(key='desk').first(), 'value', None) or {}
++    fresh = time.time() - v.get('at', 0) < 25 * 60
++    return {'connected': FIRE_TOKEN.exists(), 'working': v.get('ids', []) if fresh else []}
++
++@api_view(['POST'])
++@permission_classes([IsStaff])
++def drafts_connect(request):
++    if not is_admin(request.user):
++        return Response(format_response(False, message='শুধু অ্যাডমিন পারবেন।'), status=status.HTTP_403_FORBIDDEN)
++    token = str(request.data.get('token') or '').strip()
++    if not re.fullmatch(r'sk-ant-oat01-[A-Za-z0-9_-]{20,400}', token):
++        return Response(format_response(False, message='টোকেনটা ঠিক নেই। sk-ant-oat01- দিয়ে শুরু হওয়া পুরো লেখাটা কপি করুন।'), status=status.HTTP_400_BAD_REQUEST)
++    FIRE_TOKEN.touch(mode=0o600)
++    FIRE_TOKEN.chmod(0o600)
++    FIRE_TOKEN.write_text(token)
++    return Response(format_response(True, data=desk_info()))
++
++@api_view(['POST'])
++@permission_classes([IsStaff])
++def drafts_go(request):
++    """The "করে দাও" button: wakes Claude for the waiting drafts."""
++    def bad(message, code=400):
++        return Response(format_response(False, message=message), status=code)
++    info = desk_info()
++    if not info['connected']:
++        return bad('Claude-এর সংযোগ এখনো দেওয়া হয়নি।')
++    ids = [d.pk for d in Draft.objects.select_related('post').defer('image').order_by('pk') if draft_state(d) == 'waiting' and not d.note and d.pk not in info['working']]
++    if not ids:
++        return bad('নতুন কোনো ড্রাফট জমা নেই।' if not info['working'] else 'Claude এখন এগুলোর কাজ করছে।')
++    body = json.dumps({'text': 'Musa pressed the button. Waiting draft ids: ' + ', '.join(map(str, ids))}).encode()
++    call = urllib.request.Request(FIRE_URL, data=body, method='POST', headers={
++        'Authorization': 'Bearer ' + FIRE_TOKEN.read_text().strip(), 'anthropic-version': '2026-10-21', 'Content-Type': 'application/json', 'User-Agent': 'HelloProbash/1.0'})
++    try:
++        with urllib.request.urlopen(call, timeout=25) as r:
++            json.loads(r.read())
++    except urllib.error.HTTPError as e:
++        print('Claude fire failed:', e.code, e.read()[:300])
++        return bad({401: 'টোকেনটা আর কাজ করছে না, নতুন টোকেন বসান।', 403: 'আপনার Claude অ্যাকাউন্টে এই সুবিধা বন্ধ আছে।', 429: 'Claude-এর সীমা শেষ, কিছুক্ষণ পরে আবার চাপুন।'}.get(e.code, 'Claude সাড়া দেয়নি, একটু পরে আবার চাপুন।'), 502)
++    except Exception as e:
++        print('Claude fire failed:', e)
++        return bad('Claude-এর সাথে যোগাযোগ হয়নি, একটু পরে আবার চাপুন।', 502)
++    Setting.objects.update_or_create(key='desk', defaults={'value': {'at': int(time.time()), 'ids': info['working'] + ids}})
++    return Response(format_response(True, data={'count': len(ids)}))
+ 
+ def draft_input(data):
+     text, image = str(data.get('text') or '').strip(), str(data.get('image') or '')
+@@ -823,7 +873,7 @@ class DraftsView(views.APIView):
+         return Response(format_response(True, data=[{
+             'id': d.pk, 'text': d.text, 'image': d.image, 'state': draft_state(d), 'note': d.note, 'created_at': d.created_at,
+             'title': d.post.title if d.post else '', 'slug': d.post.slug if d.post else '', 'post': d.post_id,
+-        } for d in drafts]))
++        } for d in drafts]) | {'desk': desk_info()})
+ 
+     def post(self, request):
+         values, error = draft_input(request.data)
+@@ -842,7 +892,7 @@ class DraftView(views.APIView):
+         values, error = draft_input(request.data)
+         if error:
+             return Response(format_response(False, message=error), status=status.HTTP_400_BAD_REQUEST)
+-        d.text, d.image, d.note, d.done_hash = values[0], values[1], '', ''
++        d.text, d.image, d.note, d.done_hash = values[0], values[1], '', d.done_hash.replace('post:', '')  # an old answer is not used again
+         d.save()
+         return Response(format_response(True, data={'id': d.pk}))
+ 
