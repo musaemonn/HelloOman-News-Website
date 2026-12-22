@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
-import { getAllNews, CATEGORIES } from '@/data/news';
+import { CATEGORIES } from '@/data/news';
+import { listNews } from '@/server/news-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,11 +74,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let articlePages: MetadataRoute.Sitemap = [];
   try {
-    const news = await getAllNews();
+    const news = await listNews();
     articlePages = news.map((article) => {
       const date = article.published_date ? new Date(article.published_date) : new Date();
       return {
-        url: `${baseUrl}/news/${article.id}`,
+        url: `${baseUrl}/news/${encodeURIComponent(article.id)}`,
         lastModified: isNaN(date.getTime()) ? new Date() : date,
         changeFrequency: 'daily',
         priority: 0.9,

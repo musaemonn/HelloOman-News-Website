@@ -47,6 +47,7 @@ export default function HeroSliderMobile({ sliderNews }: { sliderNews: NewsArtic
                 src={news.image} 
                 alt={news.title}
                 fill
+                sizes="(max-width: 768px) 100vw, 1px"
                 className="object-cover"
                 priority={idx === 0}
               />

@@ -35,6 +35,7 @@ export default function LatestNewsList({ title, articles, categoryLink }: { titl
                     src={news.image} 
                     alt={news.title}
                     fill
+                    sizes="120px"
                     className="object-cover"
                   />
                 </div>

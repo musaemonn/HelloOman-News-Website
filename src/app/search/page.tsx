@@ -7,33 +7,23 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Search as SearchIcon } from "lucide-react";
-import { getAllNews } from "@/data/news";
+import type { NewsArticle } from "@/data/news";
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const [searchQuery, setSearchQuery] = useState(query);
-  const [results, setResults] = useState<any[]>([]);
-  const [allNews, setAllNews] = useState<any[]>([]);
+  const [results, setResults] = useState<NewsArticle[]>([]);
 
   useEffect(() => {
-    getAllNews().then(setAllNews);
-  }, []);
-
-  useEffect(() => {
-    if (searchQuery.trim()) {
-      const filtered = allNews.filter(
-        (news) =>
-          news.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          news.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (news.excerpt && news.excerpt.toLowerCase().includes(searchQuery.toLowerCase())) ||
-          (news.content && news.content.toLowerCase().includes(searchQuery.toLowerCase()))
-      );
-      setResults(filtered);
-    } else {
-      setResults([]);
-    }
-  }, [searchQuery, allNews]);
+    const q = searchQuery.trim();
+    if (!q) return;
+    const stop = new AbortController();
+    const wait = setTimeout(() => {
+      fetch(`/search-news?q=${encodeURIComponent(q)}`, { signal: stop.signal }).then((r) => r.json()).then(setResults).catch(() => {});
+    }, 250);
+    return () => { clearTimeout(wait); stop.abort(); };
+  }, [searchQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,6 +80,7 @@ export default function SearchPage() {
                               src={article.image}
                               alt={article.title}
                               fill
+                              sizes="(max-width: 640px) 100vw, 256px"
                               className="object-cover"
                             />
                           </div>

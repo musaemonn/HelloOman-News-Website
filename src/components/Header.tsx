@@ -43,6 +43,7 @@ export default function Header() {
 
   const scrollCategories = [
     { name: "সর্বশেষ", link: "/" },
+    { name: "ওমান", link: "/category/ওমান" },
     { name: "জাতীয়", link: "/category/বাংলাদেশ" },
     { name: "রাজনীতি", link: "/category/রাজনীতি" },
     { name: "আন্তর্জাতিক", link: "/category/আন্তর্জাতিক" },
@@ -85,7 +86,8 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex flex-col items-center mx-auto md:mx-0 shrink-0">
-            <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={80} height={40} className="w-[80px] h-auto object-contain" />
+            <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
+              <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
           </Link>
 
           {/* Desktop Right Actions */}
@@ -219,7 +221,8 @@ export default function Header() {
           {/* Header */}
           <div className="p-5 flex justify-between items-center border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-brand/5 to-brand/10">
             <Link href="/" className="flex flex-col items-start" onClick={() => setIsMobileMenuOpen(false)}>
-              <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={80} height={40} className="w-[80px] h-auto object-contain" />
+              <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
+              <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
             </Link>
             <button 
               onClick={() => setIsMobileMenuOpen(false)} 

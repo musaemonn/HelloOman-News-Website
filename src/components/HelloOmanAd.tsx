@@ -23,7 +23,7 @@ export default function HelloOmanAd() {
 
   return (
     <div className="container mx-auto px-4 mt-2 mb-4 md:mt-4 md:mb-6">
-      <Link href="https://helloomansheba.com/" target="_blank" rel="noopener noreferrer" className="block w-full group">
+      <Link href="https://helloprobashsheba.com/" target="_blank" rel="noopener noreferrer" className="block w-full group">
         <motion.div 
           className="relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-700 via-teal-600 to-green-500 shadow-xl group-hover:shadow-2xl transition-shadow duration-300 border border-emerald-400/30"
           whileHover={{ scale: 1.01 }}

@@ -30,6 +30,7 @@ export default function HeroSection({ topNews, trendingNews }: { topNews: NewsAr
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     priority
+                    sizes="(max-width: 1024px) 100vw, 66vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent"></div>
                 </div>
@@ -60,6 +61,7 @@ export default function HeroSection({ topNews, trendingNews }: { topNews: NewsAr
                       src={news.image} 
                       alt={news.title}
                       fill
+                      sizes="160px"
                       className="object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-brand/0 group-hover:bg-brand/10 transition-colors duration-300"></div>

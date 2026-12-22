@@ -10,20 +10,17 @@ import VideoGalleryHome from "@/components/VideoGalleryHome";
 import MusaflyAd from "@/components/MusaflyAd";
 import HelloOmanAd from "@/components/HelloOmanAd";
 import GoogleAd from "@/components/GoogleAd";
-import { getLatestNews, getTopNews, getTrendingNews, getNewsByCategoryName } from "@/data/news";
+import { listNews } from "@/server/news-store";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic"; // served from memory, see src/server/news-store.ts
 
 export default async function Home() {
-  const latestNews = await getLatestNews();
-  const trendingNews = await getTrendingNews();
-  const topNews = await getTopNews();
-
-  const probashNews = await getNewsByCategoryName("প্রবাস", 8);
-  const nationalNews = await getNewsByCategoryName("বাংলাদেশ", 8);
-  const politicsNews = await getNewsByCategoryName("রাজনীতি", 8);
-  const sportsNews = await getNewsByCategoryName("খেলাধুলা", 8);
-  const entertainmentNews = await getNewsByCategoryName("বিনোদন", 8);
+  const latestNews = await listNews({ limit: 15 });
+  const topNews = latestNews[0] || null;
+  const trendingNews = latestNews.slice(1, 10);
+  const section = (category: string) => listNews({ category, limit: 5 });
+  const [omanNews, probashNews, middleEastNews, nationalNews, worldNews, politicsNews, sportsNews, entertainmentNews] = await Promise.all(
+    ["ওমান", "প্রবাস", "মধ্যপ্রাচ্য", "বাংলাদেশ", "আন্তর্জাতিক", "রাজনীতি", "খেলাধুলা", "বিনোদন"].map(section));
 
   return (
     <>
@@ -60,9 +57,21 @@ export default async function Home() {
         </div>
         
         <CategorySection 
+          title="ওমান" 
+          articles={omanNews} 
+          categoryLink="/category/ওমান"
+        />
+        
+        <CategorySection 
           title="প্রবাস" 
           articles={probashNews} 
           categoryLink="/category/প্রবাস"
+        />
+        
+        <CategorySection 
+          title="মধ্যপ্রাচ্য" 
+          articles={middleEastNews} 
+          categoryLink="/category/মধ্যপ্রাচ্য"
         />
         
         <CategorySection 
@@ -75,6 +84,12 @@ export default async function Home() {
           <GoogleAd adFormat="horizontal" />
         </div>
 
+        <CategorySection 
+          title="আন্তর্জাতিক" 
+          articles={worldNews} 
+          categoryLink="/category/আন্তর্জাতিক"
+        />
+        
         <CategorySection 
           title="রাজনীতি" 
           articles={politicsNews} 

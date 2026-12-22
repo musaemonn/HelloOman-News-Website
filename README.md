@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Notes (22 Dec 2026)
+This is **helloprobash.com** (the repo name says HelloOman).
+- `src/server/news-store.ts` keeps all posts in memory (new posts appear within ~1 minute, deletions within ~10) and serves photos from `/media/news/...`. The API sends photos as base64, ~22 MB for the whole list, so never call the full list from a page.
+- `src/components/BusinessAd.tsx` picks MusaFly / Hello Founders / Sheba by headline; no own ad on news about death, accidents, crime or war.
+- Deploy on the server: `git pull && docker compose up -d --build`.

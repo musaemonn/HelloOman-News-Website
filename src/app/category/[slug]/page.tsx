@@ -5,18 +5,18 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import GoogleAd from "@/components/GoogleAd";
-import { CATEGORIES, getAllNews } from "@/data/news";
+import { CATEGORIES } from "@/data/news";
+import { countNews, listNews } from "@/server/news-store";
+import BusinessAd, { type Brand } from "@/components/BusinessAd";
 
-export const dynamicParams = false;
+const PER_PAGE = 24;
+const CATEGORY_AD: Record<string, Brand> = { "ওমান": "sheba", "প্রবাস": "sheba", "মধ্যপ্রাচ্য": "musafly", "অর্থনীতি": "founders" };
 
-export function generateStaticParams() {
-  return CATEGORIES.map((category) => ({
-    slug: category,
-  }));
-}
+export const dynamic = "force-dynamic"; // served from memory
 
 interface CategoryProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }
 
 export async function generateMetadata({ params }: CategoryProps): Promise<Metadata> {
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: CategoryProps): Promise<Metad
   };
 }
 
-export default async function CategoryPage({ params }: CategoryProps) {
+export default async function CategoryPage({ params, searchParams }: CategoryProps) {
   const resolvedParams = await params;
   const categoryName = decodeURIComponent(resolvedParams.slug);
 
@@ -48,8 +48,13 @@ export default async function CategoryPage({ params }: CategoryProps) {
     notFound();
   }
 
-  const allNews = await getAllNews();
-  const categoryNews = allNews.filter((news) => news.category === categoryName);
+  // "প্রচ্ছদ" and "সর্বশেষ" mean everything, newest first.
+  const filter = categoryName === "প্রচ্ছদ" || categoryName === "সর্বশেষ" ? undefined : categoryName;
+  const total = await countNews(filter);
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, parseInt((await searchParams).page || "1", 10) || 1));
+  const categoryNews = await listNews({ category: filter, limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
+  const link = (n: number) => `/category/${encodeURIComponent(categoryName)}${n > 1 ? `?page=${n}` : ""}`;
 
   return (
     <>
@@ -63,9 +68,11 @@ export default async function CategoryPage({ params }: CategoryProps) {
               {categoryName}
             </h1>
             <p className="text-slate-500 mt-3 ml-5">
-              {categoryNews.length} টি সংবাদ পাওয়া গেছে
+              {total.toLocaleString("bn-BD")} টি সংবাদ পাওয়া গেছে
             </p>
           </div>
+
+          <BusinessAd brand={CATEGORY_AD[categoryName] || null} className="mb-8" />
 
           {/* Category News Grid */}
           {categoryNews.length > 0 ? (
@@ -107,6 +114,14 @@ export default async function CategoryPage({ params }: CategoryProps) {
                   </div>
                 ))}
               </div>
+
+              {pages > 1 && (
+                <nav className="flex justify-center items-center gap-4 mt-10" aria-label="পাতা">
+                  {page > 1 && <Link href={link(page - 1)} className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 font-bold text-foreground">← নতুন খবর</Link>}
+                  <span className="text-sm text-slate-500">{page.toLocaleString("bn-BD")} / {pages.toLocaleString("bn-BD")}</span>
+                  {page < pages && <Link href={link(page + 1)} className="px-5 py-2.5 rounded-lg bg-brand text-white font-bold">আগের খবর →</Link>}
+                </nav>
+              )}
 
               {/* Ad Space below category grid */}
               <div className="mt-12 max-w-4xl mx-auto">

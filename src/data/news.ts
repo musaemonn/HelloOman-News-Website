@@ -1,5 +1,3 @@
-import { fetchAPI } from '@/lib/api';
-
 export interface NewsArticle {
   id: string;
   title: string;
@@ -14,6 +12,7 @@ export interface NewsArticle {
 
 export const CATEGORIES = [
   "প্রচ্ছদ",
+  "ওমান",
   "প্রবাস",
   "সর্বশেষ",
   "বাংলাদেশ",
@@ -74,68 +73,3 @@ export function getRelativeTime(dateStr: string | undefined): string {
 }
 
 
-// Map backend Post model to frontend NewsArticle
-const mapToNewsArticle = (post: any): NewsArticle => {
-  return {
-    id: post.slug || post.id,
-    title: post.title,
-    category: post.category?.name || "সর্বশেষ",
-    image: post.image || "/images/hero_news_oman_1783894879641.png",
-    date: formatDate(post.published_date || post.created_at || new Date().toISOString()),
-    excerpt: post.excerpt || (post.content ? post.content.substring(0, 150) + "..." : ""),
-    content: post.content || "",
-    reporter: post.reporter || "",
-    published_date: post.published_date || post.created_at || new Date().toISOString(),
-  };
-};
-
-export async function getAllNews(): Promise<NewsArticle[]> {
-  try {
-    const res = await fetchAPI('/posts?status=published');
-    if (res.success && res.data) {
-      return res.data.map(mapToNewsArticle);
-    }
-    return [];
-  } catch (error) {
-    console.error("Failed to fetch news:", error);
-    return [];
-  }
-}
-
-export async function getNewsBySlug(slug: string): Promise<NewsArticle | null> {
-  try {
-    let cleanSlug = slug;
-    try {
-      cleanSlug = decodeURIComponent(slug);
-    } catch {
-      cleanSlug = slug;
-    }
-    const res = await fetchAPI(`/posts/slug/${encodeURIComponent(cleanSlug)}`);
-    if (res.success && res.data) {
-      return mapToNewsArticle(res.data);
-    }
-  } catch (error) {
-    console.error("Failed to fetch news by slug:", error);
-  }
-  return null;
-}
-
-export async function getTopNews(): Promise<NewsArticle | null> {
-  const news = await getAllNews();
-  return news.length > 0 ? news[0] : null;
-}
-
-export async function getTrendingNews(): Promise<NewsArticle[]> {
-  const news = await getAllNews();
-  return news.slice(1, 10);
-}
-
-export async function getLatestNews(): Promise<NewsArticle[]> {
-  const news = await getAllNews();
-  return news.slice(0, 15);
-}
-
-export async function getNewsByCategoryName(categoryName: string, limit: number = 8): Promise<NewsArticle[]> {
-  const news = await getAllNews();
-  return news.filter((n) => n.category === categoryName).slice(0, limit);
-}

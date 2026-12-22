@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getNewsBySlug, getLatestNews } from "@/data/news";
+import { countView, findNews, listNews } from "@/server/news-store";
+import BusinessAd, { brandFor } from "@/components/BusinessAd";
 import { Calendar, User } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -16,7 +17,7 @@ interface NewsDetailsProps {
 
 export async function generateMetadata({ params }: NewsDetailsProps): Promise<Metadata> {
   const { id } = await params;
-  const article = await getNewsBySlug(id);
+  const article = await findNews(id);
 
   if (!article) {
     return {
@@ -57,13 +58,15 @@ export async function generateMetadata({ params }: NewsDetailsProps): Promise<Me
 export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
   const { id } = await params;
   const [article, latestNews] = await Promise.all([
-    getNewsBySlug(id),
-    getLatestNews(),
+    findNews(id),
+    listNews({ limit: 60 }),
   ]);
 
   if (!article) {
     notFound();
   }
+
+  countView(article.id);
 
   const relatedNews = latestNews
     .filter((news) => news.category === article.category && news.id !== article.id)
@@ -73,7 +76,7 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
-    image: [article.image],
+    image: [new URL(article.image, "https://helloprobash.com").href],
     datePublished: article.published_date || new Date().toISOString(),
     dateModified: article.published_date || new Date().toISOString(),
     author: [
@@ -141,15 +144,17 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
                   />
                 </div>
 
+                <BusinessAd brand={brandFor(article)} className="mb-8" />
+
                 <div className="prose prose-lg dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {article.excerpt && (
+                  {article.excerpt && !article.excerpt.endsWith("...") && (
                     <p className="font-semibold text-lg text-foreground mb-6">
                       {article.excerpt}
                     </p>
                   )}
                   {article.content ? (
-                    article.content.split("\n\n").map((paragraph, idx) => (
-                      <p key={idx} className="mb-4">
+                    article.content.split(/\n\s*\n/).map((paragraph, idx) => (
+                      <p key={idx} className="mb-4 whitespace-pre-line">
                         {paragraph}
                       </p>
                     ))

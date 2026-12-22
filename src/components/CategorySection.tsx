@@ -43,6 +43,7 @@ export default function CategorySection({ title, articles, categoryLink = "#" }:
                   src={leadArticle.image} 
                   alt={leadArticle.title}
                   fill
+                  sizes="(max-width: 1024px) 100vw, 60vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </Link>
@@ -74,6 +75,7 @@ export default function CategorySection({ title, articles, categoryLink = "#" }:
                       src={article.image} 
                       alt={article.title}
                       fill
+                      sizes="130px"
                       className="object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                   </Link>
