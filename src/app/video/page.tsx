@@ -1,94 +1,31 @@
-"use client";
-
-import { useState, useEffect } from "react";
+import type { Metadata } from "next";
+import { PlayCircle } from "lucide-react";
+import { FaYoutube } from "react-icons/fa";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { PlayCircle, Clock, Eye } from "lucide-react";
+import VideoCard from "@/components/VideoCard";
+import { formatDate } from "@/data/news";
+import { CHANNEL_URL, latestVideos } from "@/server/youtube";
 
-export default function VideoPage() {
-  const [playingId, setPlayingId] = useState<string | null>(null);
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "সর্বশেষ ভিডিও | হ্যালো প্রবাস", description: "মুসা ইমনের ইউটিউব চ্যানেলের সর্বশেষ ভিডিও।" };
 
-  const [videos, setVideos] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchVideos = async () => {
-      try {
-        const response = await fetch('/api/videos');
-        const data = await response.json();
-        if (data.success) {
-          setVideos(data.data.reverse());
-        }
-      } catch (error) {
-        console.error('Failed to fetch videos:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchVideos();
-  }, []);
+export default async function VideoPage() {
+  const videos = await latestVideos(10);
   return (
     <>
       <Header />
-      <main className="flex-1 bg-slate-50 py-6">
+      <main className="flex-1 bg-slate-50 dark:bg-slate-950 py-6">
         <div className="container mx-auto px-4">
-          <div className="flex items-center gap-3 mb-8 border-b border-slate-200 pb-4">
-            <div className="bg-red-600 text-white p-2 rounded-lg">
-              <PlayCircle size={24} />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900">ভিডিও গ্যালারি</h1>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <h1 className="flex items-center gap-3 text-2xl font-bold text-foreground"><span className="bg-red-600 text-white p-2 rounded-lg"><PlayCircle size={24} /></span>সর্বশেষ ভিডিও</h1>
+            <a href={`${CHANNEL_URL}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold px-5 min-h-11"><FaYoutube size={20} /> সাবস্ক্রাইব করুন</a>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {loading ? (
-              <div className="col-span-full text-center py-12 text-slate-500">লোড হচ্ছে...</div>
-            ) : videos.map((video) => (
-              <div key={video._id} className="glass-card group overflow-hidden bg-white rounded-xl shadow-sm border border-slate-200">
-                {/* Video Area */}
-                <div className="relative aspect-video overflow-hidden bg-slate-900">
-                  {playingId === video._id ? (
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      src={`${video.embed_url}?autoplay=1`}
-                      title={video.title}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allowFullScreen
-                      className="absolute inset-0 w-full h-full"
-                    ></iframe>
-                  ) : (
-                    <div 
-                      className="absolute inset-0 cursor-pointer"
-                      onClick={() => setPlayingId(video._id)}
-                    >
-                      <img 
-                        src={video.thumbnail} 
-                        alt={video.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                        <div className="w-16 h-16 bg-red-600/90 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-white/20 group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(220,38,38,0.5)]">
-                          <PlayCircle size={36} className="text-white ml-1" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Content */}
-                <div className="p-4">
-                  <h3 className="font-bold text-lg text-slate-900 mb-3 line-clamp-2 leading-snug group-hover:text-brand transition-colors">
-                    {video.title}
-                  </h3>
-                  <div className="flex items-center text-slate-500 text-xs gap-4">
-                    <span className="flex items-center gap-1.5"><Clock size={14} /> {new Date(video.created_at).toLocaleDateString("bn-BD")}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+          {videos.length === 0 && <p className="text-center py-12 text-foreground">ভিডিও এখন আনা যাচ্ছে না। <a className="text-brand underline font-bold" href={CHANNEL_URL}>ইউটিউবে দেখুন</a></p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {videos.map((v) => <VideoCard key={v.id} id={v.id} title={v.title} date={formatDate(v.published)} />)}
           </div>
+          {videos.length > 0 && <p className="text-center mt-8"><a href={`${CHANNEL_URL}/videos`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 text-foreground font-bold px-6 min-h-12"><FaYoutube size={20} className="text-red-600" /> ইউটিউবে সব ভিডিও দেখুন</a></p>}
         </div>
       </main>
       <Footer />
