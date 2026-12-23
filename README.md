@@ -40,3 +40,6 @@ This is **helloprobash.com** (the repo name says HelloOman).
 - `src/server/news-store.ts` keeps all posts in memory (new posts appear within ~1 minute, deletions within ~10) and serves photos from `/media/news/...`. The API sends photos as base64, ~22 MB for the whole list, so never call the full list from a page.
 - `src/components/BusinessAd.tsx` picks MusaFly / Hello Founders / Sheba by headline; no own ad on news about death, accidents, crime or war.
 - Deploy on the server: `git pull && docker compose up -d --build`.
+
+## How updates go live
+Push to `main`. The server checks every minute (`hp-site.timer`, script in branch `server-ops`: `ops/hp-site-sync.sh`), builds, checks the home page, and goes back to the old version by itself if something is wrong. The running version is at https://helloprobash.com/deploy.json
