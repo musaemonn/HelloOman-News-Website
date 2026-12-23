@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs the automatic e-paper: every half hour from 21:00 to 23:30 Dhaka time, once a day at most.
 set -uo pipefail; clear
-U=https://raw.githubusercontent.com/musaemonn/HelloOman-News-Website/__SHA__/ops/epaper; W=/root/hp-epaper; mkdir -p $W && cd $W || exit 1
+U=https://raw.githubusercontent.com/musaemonn/HelloOman-News-Website/f3d3547f9f80e6c6340af6213d48f9ca0cf6492f/ops/epaper; W=/root/hp-epaper; mkdir -p $W && cd $W || exit 1
 for f in package.json Dockerfile draw.mjs save_epaper.py hp-epaper.sh; do curl -fsSo $f $U/$f || { echo "FAILED download $f"; exit 1; }; done
 bash -n hp-epaper.sh || exit 1
 echo building; docker build -q -t hp-epaper . > /tmp/epaper-build.log 2>&1 || { tail -5 /tmp/epaper-build.log; echo FAILED build; exit 1; }
