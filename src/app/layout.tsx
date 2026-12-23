@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import NoZoom from "@/components/NoZoom";
 import BottomNav from "@/components/BottomNav";
 
 const hindSiliguri = Hind_Siliguri({
@@ -10,6 +11,9 @@ const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali"],
   variable: "--font-bengali",
 });
+
+// The owner wants the page to stay still on phones: no zoom, no sideways movement.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, minimumScale: 1, maximumScale: 1, userScalable: false };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://helloprobash.com"),
@@ -91,6 +95,7 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <BottomNav />
+          <NoZoom />
         </ThemeProvider>
       </body>
     </html>

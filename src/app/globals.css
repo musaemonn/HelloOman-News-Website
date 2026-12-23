@@ -22,6 +22,12 @@
 
 
 
+/* No pinch or double-tap zoom, and nothing can push the page sideways. Sliders still swipe. */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; overscroll-behavior-x: none; }
+body * { touch-action: inherit; }
+@media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } } /* smaller text makes iPhones zoom in */
+
 body {
   background-color: var(--background);
   color: var(--foreground);
