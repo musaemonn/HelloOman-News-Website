@@ -38,9 +38,6 @@ export default async function Home() {
         {/* Ad space for sale */}
         <YourAdHere />
         
-        {/* Ad Space */}
-        {/* <MusaflyAd /> */}
-
         {/* Mobile Latest News List */}
         <LatestNewsList 
           title="সর্বশেষ খবর" 
@@ -83,9 +80,11 @@ export default async function Home() {
           categoryLink="/category/বাংলাদেশ"
         />
 
-        <div className="container mx-auto px-4 my-6">
+        <div className="container mx-auto px-4">
           <GoogleAd adFormat="horizontal" />
         </div>
+
+        <MusaflyAd />
 
         <CategorySection 
           title="আন্তর্জাতিক" 
