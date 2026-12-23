@@ -1,7 +1,7 @@
 #!/bin/bash
 # Deploy helloprobash.com only. Keeps the old folder and image, and goes back by itself if the new one is not healthy.
 set -uo pipefail
-NEW=3de70e88e8274133198cea71663b81654cbf5529; D=/root/hello-oman-bangla; T=$(date +%Y%m%d-%H%M); B=/root/backup-hello-oman-bangla-$T; IMG=hello-oman-bangla-web
+NEW=a5f36764c9dd73e41a6633174fb3acd206ca6a16; D=/root/hello-oman-bangla; T=$(date +%Y%m%d-%H%M); B=/root/backup-hello-oman-bangla-$T; IMG=hello-oman-bangla-web
 say(){ echo "[$(date +%T)] $*"; }
 rm -rf /tmp/hpn && git clone -q https://github.com/musaemonn/HelloOman-News-Website /tmp/hpn && git -C /tmp/hpn checkout -q $NEW || { say "FAILED: download"; exit 1; }
 [ -f /tmp/hpn/public/images/logo.png ] && [ -f /tmp/hpn/src/server/news-store.ts ] || { say "FAILED: files missing"; exit 1; }
