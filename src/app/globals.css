@@ -89,3 +89,7 @@ body {
 .roky-move { animation: roky-move 5s ease-in-out infinite; }
 @keyframes roky-move { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .roky-move { animation: none; } }
+
+/* LoadingBar.tsx */
+.loading-bar { transform-origin: left; animation: loading-bar 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes loading-bar { from { transform: scaleX(0.08); } to { transform: scaleX(0.95); } }

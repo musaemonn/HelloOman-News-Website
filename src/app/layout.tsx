@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import Script from "next/script";
@@ -5,6 +6,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import NoZoom from "@/components/NoZoom";
 import BottomNav from "@/components/BottomNav";
+import LoadingBar from "@/components/LoadingBar";
 
 const hindSiliguri = Hind_Siliguri({
   weight: ["300", "400", "500", "600", "700"],
@@ -96,6 +98,7 @@ export default function RootLayout({
           {children}
           <BottomNav />
           <NoZoom />
+          <Suspense fallback={null}><LoadingBar /></Suspense>
         </ThemeProvider>
       </body>
     </html>

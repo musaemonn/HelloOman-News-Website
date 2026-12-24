@@ -8,3 +8,8 @@ services:
     restart: always
     environment:
       - NODE_ENV=production
+    volumes:
+      - image-cache:/app/.next/cache/images # resized photos survive an update
+
+volumes:
+  image-cache:
