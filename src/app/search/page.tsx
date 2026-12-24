@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,10 @@ import { Search as SearchIcon } from "lucide-react";
 import type { NewsArticle } from "@/data/news";
 
 export default function SearchPage() {
+  return <Suspense fallback={null}><SearchView /></Suspense>;
+}
+
+function SearchView() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const [searchQuery, setSearchQuery] = useState(query);

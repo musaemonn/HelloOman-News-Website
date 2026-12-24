@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import NewsTicker from "@/components/NewsTicker";
 import HeroSection from "@/components/HeroSection";
@@ -110,7 +111,8 @@ export default async function Home() {
           categoryLink="/category/বিনোদন"
         />
 
-        <VideoGalleryHome />
+        {/* YouTube may be slow to answer; the news must not wait for it */}
+        <Suspense fallback={null}><VideoGalleryHome /></Suspense>
       </main>
       <Footer />
     </>
