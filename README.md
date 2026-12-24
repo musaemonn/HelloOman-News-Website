@@ -48,3 +48,6 @@ Push to `main`. The server checks every minute (`hp-site.timer`, script in branc
 - Cloudflare Cache Rules (zone helloprobash.com) keep resized photos (`/_next/image`) and the home page HTML. The home page time comes from the `Cloudflare-CDN-Cache-Control` header in `next.config.ts` (30 s + 30 s).
 - Resized photos are also kept on the server in the Docker volume `image-cache`, so an update does not make them again.
 - There is no `loading.tsx` on purpose: it hid the whole page behind a spinner. `LoadingBar.tsx` shows a thin line after a tap instead.
+
+## E-paper design
+`ops/epaper/epaper.ts` is the drawing code that lives in the admin panel (`/root/news-dashboard/src/lib/epaper.ts`). It does not go live with a push: run `ops/epaper/update-design.sh` on the server.

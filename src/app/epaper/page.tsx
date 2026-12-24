@@ -33,7 +33,7 @@ export default async function EPaperPage({ searchParams }: Props) {
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h1 className="text-xl md:text-2xl font-bold text-foreground">ই-পেপার, {formatDate(now.date)}</h1>
-                <PaperButtons image={now.image_url!} date={now.date} title={now.title} />
+                <PaperButtons id={now.id} image={now.image_url!} date={now.date} title={now.title} />
               </div>
               <a href={now.image_url!} target="_blank" aria-label="বড় করে দেখুন">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
