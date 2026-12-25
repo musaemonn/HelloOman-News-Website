@@ -10,7 +10,7 @@ OLD = """            posts = Post.objects.all().order_by('-created_at')
             if not is_staff_user(request.user):
                 posts = posts.filter(status='published')
 """
-NEW = OLD + """            elif not (category or status_filter or search):  # the panel's plain list: last 30 days, older news by search
+NEW = OLD + """            elif not (category or search) and status_filter in (None, '', 'published'):  # the panel's lists: last 30 days, older news by search
                 posts = posts.filter(created_at__gte=timezone.now() - timezone.timedelta(days=30))
 """
 if v.count(OLD) != 1 or 'last 30 days, older news by search' in v or 'LightLists' in s:

@@ -69,9 +69,9 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
 
   countView(article.id);
 
-  const relatedNews = latestNews
-    .filter((news) => news.category === article.category && news.id !== article.id)
-    .slice(0, 3);
+  // Same category first, then the newest of the rest.
+  const others = latestNews.filter((news) => news.id !== article.id);
+  const relatedNews = [...others.filter((n) => n.category === article.category), ...others.filter((n) => n.category !== article.category)].slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -179,7 +179,7 @@ export default async function NewsDetailsPage({ params }: NewsDetailsProps) {
                 <div className="p-6 md:p-8">
                   <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-2">
                     <span className="w-1.5 h-6 bg-brand inline-block rounded-sm"></span>
-                    সম্পর্কিত সংবাদ
+                    আরও পড়ুন
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {relatedNews.map((news) => (
