@@ -54,6 +54,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPro
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const page = Math.min(pages, Math.max(1, parseInt((await searchParams).page || "1", 10) || 1));
   const categoryNews = await listNews({ category: filter, limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
+  const cards = total > 0 ? categoryNews : await listNews({ limit: 6 }); // a quiet category shows the newest news instead of an empty page
   const link = (n: number) => `/category/${encodeURIComponent(categoryName)}${n > 1 ? `?page=${n}` : ""}`;
 
   return (
@@ -68,17 +69,17 @@ export default async function CategoryPage({ params, searchParams }: CategoryPro
               {categoryName}
             </h1>
             <p className="text-slate-500 mt-3 ml-5">
-              {total.toLocaleString("bn-BD")} টি সংবাদ পাওয়া গেছে
+              {total > 0 ? `${total.toLocaleString("bn-BD")} টি সংবাদ পাওয়া গেছে` : "এই বিভাগে গত ৩০ দিনে নতুন খবর নেই। সর্বশেষ খবরগুলো দেখুন:"}
             </p>
           </div>
 
           <BusinessAd brand={CATEGORY_AD[categoryName] || null} className="mb-8" />
 
           {/* Category News Grid */}
-          {categoryNews.length > 0 ? (
+          {cards.length > 0 ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {categoryNews.map((article) => (
+                {cards.map((article) => (
                   <div
                     key={article.id}
                     className="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:shadow-xl transition-all duration-300 flex flex-col group"

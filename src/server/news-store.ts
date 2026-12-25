@@ -12,6 +12,8 @@ const DEFAULT_IMAGE = "/images/hero_news_oman_1783894879641.png";
 const FRESH_MS = 60_000; // look for new or edited posts
 const FULL_MS = 10 * 60_000; // re-read everything (deleted posts, old edits)
 const RECENT = 15;
+const SHOW_MS = 30 * 24 * 60 * 60_000; // lists show 30 days; older news still opens by its own link
+const SHOW_MIN = 6; // after a long pause the lists fall back to the newest 15 instead of going empty
 
 interface ApiPost {
   id: number | string; slug?: string; title?: string; content?: string; excerpt?: string | null; image?: string | null;
@@ -76,18 +78,31 @@ export async function ensureNews(): Promise<void> {
   if (!S.sorted.length && S.busy) await S.busy; // only the very first visit after a restart waits
 }
 
+/** What visitors see in lists and search: the last 30 days. */
+function shown(): NewsArticle[] {
+  const from = Date.now() - SHOW_MS;
+  const recent = S.sorted.filter((a) => new Date(a.published_date || 0).getTime() >= from);
+  return recent.length >= SHOW_MIN ? recent : S.sorted.slice(0, RECENT);
+}
+
 /** List items never carry the full text, so pages stay small. */
 const light = (a: NewsArticle): NewsArticle => ({ ...a, content: undefined });
 
 export async function listNews(opts: { category?: string; limit?: number; offset?: number } = {}): Promise<NewsArticle[]> {
   await ensureNews();
-  const all = opts.category ? S.sorted.filter((n) => n.category === opts.category) : S.sorted;
+  const news = shown(), all = opts.category ? news.filter((n) => n.category === opts.category) : news;
   const from = opts.offset || 0;
   return all.slice(from, opts.limit ? from + opts.limit : undefined).map(light);
 }
 export async function countNews(category?: string): Promise<number> {
   await ensureNews();
-  return category ? S.sorted.filter((n) => n.category === category).length : S.sorted.length;
+  const news = shown();
+  return category ? news.filter((n) => n.category === category).length : news.length;
+}
+/** Every published story, old ones too, so search engines keep their links. For the sitemap only. */
+export async function allNews(): Promise<NewsArticle[]> {
+  await ensureNews();
+  return S.sorted.map(light);
 }
 export async function findNews(slug: string): Promise<NewsArticle | null> {
   await ensureNews();
@@ -105,8 +120,8 @@ export async function searchNews(q: string, limit = 30): Promise<NewsArticle[]> 
   const words = q.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
   if (!words.length) return [];
   const has = (t: string) => { const x = t.normalize("NFC").toLowerCase(); return words.every((w) => x.includes(w)); };
-  const inTitle = S.sorted.filter((n) => has(`${n.title} ${n.category}`)), seen = new Set(inTitle);
-  return [...inTitle, ...S.sorted.filter((n) => !seen.has(n) && has(`${n.title} ${n.category} ${n.content}`))].slice(0, limit).map(light);
+  const news = shown(), inTitle = news.filter((n) => has(`${n.title} ${n.category}`)), seen = new Set(inTitle);
+  return [...inTitle, ...news.filter((n) => !seen.has(n) && has(`${n.title} ${n.category} ${n.content}`))].slice(0, limit).map(light);
 }
 export async function getPhoto(file: string): Promise<Photo | null> {
   await ensureNews();
