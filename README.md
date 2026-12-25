@@ -49,5 +49,6 @@ Push to `main`. The server checks every minute (`hp-site.timer`, script in branc
 - Resized photos are also kept on the server in the Docker volume `image-cache`, so an update does not make them again.
 - There is no `loading.tsx` on purpose: it hid the whole page behind a spinner. `LoadingBar.tsx` shows a thin line after a tap instead.
 
-## E-paper design
-`ops/epaper/epaper.ts` is the drawing code that lives in the admin panel (`/root/news-dashboard/src/lib/epaper.ts`). It does not go live with a push: run `ops/epaper/update-design.sh` on the server.
+## E-paper
+The server draws the paper itself (`ops/epaper/`): just after midnight Dhaka time, with that day's date, and again within half an hour when the news changes. A page published by hand in the panel is left alone that day.
+None of `ops/epaper/` goes live with a push. After a change there, update the checksums in `ops/epaper/update-design.sh` and run it on the server.
