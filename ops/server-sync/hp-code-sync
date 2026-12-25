@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runs sync.py. If a new sync.py crashes three times in a row, the one before it comes back.
+exec 9>/run/hp-code.lock; flock -n 9 || exit 0
+L=/usr/local/lib/hp-code; N=/var/lib/hp-code/crashes
+python3 $L/sync.py 9>&- > /dev/null 2> /var/log/hp-code-crash.log && { rm -f $N; exit 0; }
+echo x >> $N
+if [ "$(wc -l < $N)" -ge 3 ] && [ -f $L/sync-before.py ]; then
+  mv $L/sync-before.py $L/sync.py; rm -f $N; echo "[$(date '+%F %T')] sync.py crashed three times, the one before it is back" >> /var/log/hp-code.log
+fi
+exit 1
