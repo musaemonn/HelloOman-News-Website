@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSite } from "./SiteProvider";
 
 interface GoogleAdProps {
   adSlot?: string;
@@ -17,24 +18,25 @@ export default function GoogleAd({
   className = "",
   style,
 }: GoogleAdProps) {
+  const { google } = useSite(); // switched on or off in the admin panel
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "";
   const slotId = adSlot || process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "";
 
   useEffect(() => {
     try {
-      if (typeof window !== "undefined" && clientId && clientId !== "ca-pub-0000000000000000") {
+      if (google && typeof window !== "undefined" && clientId && clientId !== "ca-pub-0000000000000000") {
         // @ts-expect-error adsbygoogle is defined by Google AdSense script
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       }
     } catch (e) {
       console.error("AdSense push error:", e);
     }
-  }, [clientId, slotId]);
+  }, [google, clientId, slotId]);
 
   const hasValidClient = clientId && clientId !== "ca-pub-0000000000000000";
 
   // Until AdSense is approved, show nothing instead of an empty box.
-  if (!hasValidClient || !slotId) return null;
+  if (!google || !hasValidClient || !slotId) return null;
 
   return (
     <div className={`overflow-hidden text-center my-4 ${className}`}>

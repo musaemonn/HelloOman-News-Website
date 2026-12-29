@@ -94,6 +94,11 @@ export async function listNews(opts: { category?: string; limit?: number; offset
   const from = opts.offset || 0;
   return all.slice(from, opts.limit ? from + opts.limit : undefined).map(light);
 }
+/** Stories the owner picked by number in the admin panel; ones that are gone are left out. */
+export async function newsByNumber(ids: number[]): Promise<NewsArticle[]> {
+  await ensureNews();
+  return ids.map((id) => S.posts.get(String(id))?.article).filter((a): a is NewsArticle => !!a).map(light);
+}
 export async function countNews(category?: string): Promise<number> {
   await ensureNews();
   const news = shown();

@@ -1,8 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Mail, Phone, MessageCircle } from "lucide-react";
 import Socials from "./Socials";
-import { CATEGORIES } from "@/data/news";
+import { menuLink, useSite } from "./SiteProvider";
 
 const LINKS = [["আমাদের সম্পর্কে", "/about"], ["যোগাযোগ করুন", "/contact"], ["খবর পাঠান", "/reporter"], ["ই-পেপার", "/epaper"], ["গোপনীয়তা নীতি", "/privacy"], ["ব্যবহারের শর্তাবলী", "/terms"]];
 const heading = "text-base font-bold text-white mb-3";
@@ -10,6 +12,7 @@ const row = "flex flex-wrap justify-center items-center gap-x-6 gap-y-2.5";
 const item = "text-sm text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5";
 
 export default function Footer() {
+  const { footer: t, wide } = useSite();
   return (
     <footer className="bg-slate-950 text-slate-400 pt-8 pb-4 border-t-[4px] border-brand mt-12">
       <div className="container mx-auto px-4">
@@ -19,12 +22,14 @@ export default function Footer() {
           <div className="space-y-4">
             <Link href="/" className="inline-block">
               {/* Note: You might want a white version of the logo for the dark footer if it's currently dark */}
-              <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="200px" className="h-14 w-auto mx-auto object-contain" />
+              {t.logo
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={t.logo} alt="হ্যালো প্রবাস" className="h-14 w-auto max-w-[280px] mx-auto object-contain" />
+                : <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="200px" className="h-14 w-auto mx-auto object-contain" />}
             </Link>
             <p className="text-sm leading-relaxed text-slate-300">
-              হ্যালো প্রবাস - ওমান ও মধ্যপ্রাচ্যসহ বিশ্বজুড়ে থাকা প্রবাসী বাংলাদেশীদের জন্য সবচেয়ে নির্ভরযোগ্য ও জনপ্রিয় সংবাদ মাধ্যম। সত্য ও বস্তুনিষ্ঠ সংবাদ প্রকাশে আমরা বদ্ধপরিকর।
-              <br />
-              <strong className="text-brand">সম্পাদক ও প্রকাশক:</strong> মুসা ইমন
+              {t.about}
+              {t.editor && <><br /><strong className="text-brand">সম্পাদক ও প্রকাশক:</strong> {t.editor}</>}
             </p>
             <div className="flex items-center justify-center gap-4 pt-2">
               <Socials item="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:bg-brand hover:text-white hover:border-brand transition-colors" size={18} />
@@ -37,8 +42,8 @@ export default function Footer() {
           <section className="py-5">
             <h3 className={heading}>সংবাদ বিভাগ</h3>
             <ul className={row}>
-              {CATEGORIES.map((category) => (
-                <li key={`footer-${category}`}><Link href={category === "প্রচ্ছদ" ? "/" : `/category/${category}`} className={item}>{category}</Link></li>
+              {wide.map((m, i) => (
+                <li key={i}><Link href={menuLink(m)} className={item}>{m.name}</Link></li>
               ))}
             </ul>
           </section>
@@ -51,10 +56,10 @@ export default function Footer() {
           <section className="py-5">
             <h3 className={heading}>যোগাযোগ</h3>
             <ul className={row}>
-              <li className={item}><MapPin size={16} className="text-brand shrink-0" /> রুই, মাস্কাট, ওমান</li>
-              <li><a href="tel:+96894578538" className={item}><Phone size={16} className="text-brand shrink-0" /> +968 94578538</a></li>
-              <li><a href="mailto:info@helloprobash.com" className={item}><Mail size={16} className="text-brand shrink-0" /> info@helloprobash.com</a></li>
-              <li><a href="https://wa.me/96894578538?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই" target="_blank" rel="noopener noreferrer" className={item}><MessageCircle size={16} className="text-brand shrink-0" /> বিজ্ঞাপনের জন্য WhatsApp</a></li>
+              {t.place && <li className={item}><MapPin size={16} className="text-brand shrink-0" /> {t.place}</li>}
+              {t.phone && <li><a href={`tel:${t.phone.replace(/[^+\d]/g, "")}`} className={item}><Phone size={16} className="text-brand shrink-0" /> {t.phone}</a></li>}
+              {t.email && <li><a href={`mailto:${t.email}`} className={item}><Mail size={16} className="text-brand shrink-0" /> {t.email}</a></li>}
+              {t.whatsapp && <li><a href={`https://wa.me/${t.whatsapp}?text=আমি%20বিজ্ঞাপন%20দিতে%20চাই`} target="_blank" rel="noopener noreferrer" className={item}><MessageCircle size={16} className="text-brand shrink-0" /> বিজ্ঞাপনের জন্য WhatsApp</a></li>}
             </ul>
           </section>
         </div>
@@ -63,7 +68,7 @@ export default function Footer() {
       {/* Copyright */}
       <div className="border-t border-slate-800 pt-4">
         <div className="container mx-auto px-4 flex flex-col items-center text-center gap-1 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} হ্যালো প্রবাস। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© {new Date().getFullYear()} {t.copyright}</p>
           <p className="font-medium">Developed by <a href="https://probashtech.com" target="_blank" rel="noopener" className="text-white font-bold hover:text-brand">Probash Tech</a></p>
         </div>
       </div>

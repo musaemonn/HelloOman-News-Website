@@ -1,10 +1,9 @@
-import { Suspense } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import Header from "@/components/Header";
 import NewsTicker from "@/components/NewsTicker";
 import HeroSection from "@/components/HeroSection";
 import CategorySection from "@/components/CategorySection";
 import Footer from "@/components/Footer";
-import BreakingNews from "@/components/BreakingNews";
 import YourAdHere from "@/components/YourAdHere";
 import LatestNewsList from "@/components/LatestNewsList";
 import VideoGalleryHome from "@/components/VideoGalleryHome";
@@ -12,108 +11,53 @@ import MusaflyAd from "@/components/MusaflyAd";
 import HelloOmanAd from "@/components/HelloOmanAd";
 import RokyAd from "@/components/RokyAd";
 import GoogleAd from "@/components/GoogleAd";
-import { listNews } from "@/server/news-store";
+import PanelAd from "@/components/PanelAd";
+import type { Part } from "@/lib/site";
+import { listNews, newsByNumber } from "@/server/news-store";
+import { siteParts, startSite } from "@/server/site-store";
 
-export const dynamic = "force-dynamic"; // served from memory, see src/server/news-store.ts
+export const dynamic = "force-dynamic"; // served from memory, see src/server/news-store.ts and site-store.ts
 
+const LATEST = "/category/%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%B6%E0%A7%87%E0%A6%B7";
+const BUILT_IN: Record<string, () => ReactNode> = { sheba: HelloOmanAd, yours: YourAdHere, roky: RokyAd, musafly: MusaflyAd };
+
+/** Automatic: the newest. Otherwise the owner's picks first, filled up with the newest. */
+async function chosen(part: Part) {
+  const count = part.count || 5, latest = await listNews({ limit: 25 });
+  const picks = part.auto === false ? (await newsByNumber(part.picks || [])).slice(0, count) : [];
+  return [...picks, ...latest.filter((n) => !picks.some((p) => p.id === n.id))].slice(0, count);
+}
+
+async function draw(part: Part): Promise<ReactNode> {
+  switch (part.kind) {
+    case "ticker": return <NewsTicker allTickerNews={await chosen(part)} />;
+    case "slider": { const [top, ...rest] = await chosen(part); return <HeroSection topNews={top || null} trendingNews={rest} />; }
+    case "ad": { const Own = part.edited ? undefined : BUILT_IN[part.id]; return Own ? <Own /> : <PanelAd name={part.name} ad={part.ad!} />; }
+    case "latest": {
+      const news = await listNews({ limit: part.count });
+      return <>
+        <LatestNewsList title={part.name} articles={news} categoryLink={LATEST} />
+        {/* Computers show the same news in the wider shape */}
+        <div className="hidden md:block"><CategorySection title={part.name} articles={news} categoryLink={LATEST} /></div>
+      </>;
+    }
+    case "news": return <CategorySection title={part.name} articles={await listNews({ category: part.category, limit: part.count })} categoryLink={`/category/${part.category}`} />;
+    case "google": return <div className="container mx-auto px-4"><GoogleAd adFormat="horizontal" /></div>;
+    // YouTube may be slow to answer; the news must not wait for it
+    case "video": return <Suspense fallback={null}><VideoGalleryHome title={part.name} count={part.count || 7} /></Suspense>;
+    default: return null; // header and footer have their fixed places below
+  }
+}
+
+/** The home page: its parts, their order and content come from the admin panel. */
 export default async function Home() {
-  const latestNews = await listNews({ limit: 15 });
-  const topNews = latestNews[0] || null;
-  const trendingNews = latestNews.slice(1, 10);
-  const section = (category: string) => listNews({ category, limit: 5 });
-  const [omanNews, probashNews, middleEastNews, nationalNews, worldNews, politicsNews, sportsNews, entertainmentNews] = await Promise.all(
-    ["ওমান", "প্রবাস", "মধ্যপ্রাচ্য", "বাংলাদেশ", "আন্তর্জাতিক", "রাজনীতি", "খেলাধুলা", "বিনোদন"].map(section));
-
+  await startSite();
+  const parts = siteParts().filter((p) => p.on);
+  const drawn = await Promise.all(parts.map(draw));
   return (
     <>
       <Header />
-
-      <NewsTicker allTickerNews={[...(topNews ? [topNews] : []), ...trendingNews]} />
-      <main className="flex-1">
-        
-        {/* Hello Oman Sheba Ad Space */}
-        <HelloOmanAd />
-
-        <HeroSection topNews={topNews} trendingNews={trendingNews} />
-        
-        {/* Ad space for sale */}
-        <YourAdHere />
-        
-        {/* Mobile Latest News List */}
-        <LatestNewsList 
-          title="সর্বশেষ খবর" 
-          articles={latestNews.slice(0, 5)} 
-          categoryLink="/category/%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%B6%E0%A7%87%E0%A6%B7"
-        />
-
-        {/* Desktop Category Section (hidden on mobile for Latest News to show LatestNewsList instead) */}
-        <div className="hidden md:block">
-          <CategorySection 
-            title="সর্বশেষ সংবাদ" 
-            articles={latestNews} 
-            categoryLink="/category/%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%B6%E0%A7%87%E0%A6%B7"
-          />
-        </div>
-        
-        <CategorySection 
-          title="ওমান" 
-          articles={omanNews} 
-          categoryLink="/category/ওমান"
-        />
-
-        <RokyAd />
-        
-        <CategorySection 
-          title="প্রবাস" 
-          articles={probashNews} 
-          categoryLink="/category/প্রবাস"
-        />
-        
-        <CategorySection 
-          title="মধ্যপ্রাচ্য" 
-          articles={middleEastNews} 
-          categoryLink="/category/মধ্যপ্রাচ্য"
-        />
-        
-        <CategorySection 
-          title="জাতীয়" 
-          articles={nationalNews} 
-          categoryLink="/category/বাংলাদেশ"
-        />
-
-        <div className="container mx-auto px-4">
-          <GoogleAd adFormat="horizontal" />
-        </div>
-
-        <MusaflyAd />
-
-        <CategorySection 
-          title="আন্তর্জাতিক" 
-          articles={worldNews} 
-          categoryLink="/category/আন্তর্জাতিক"
-        />
-        
-        <CategorySection 
-          title="রাজনীতি" 
-          articles={politicsNews} 
-          categoryLink="/category/রাজনীতি"
-        />
-
-        <CategorySection 
-          title="খেলাধুলা" 
-          articles={sportsNews} 
-          categoryLink="/category/খেলাধুলা"
-        />
-
-        <CategorySection 
-          title="বিনোদন" 
-          articles={entertainmentNews} 
-          categoryLink="/category/বিনোদন"
-        />
-
-        {/* YouTube may be slow to answer; the news must not wait for it */}
-        <Suspense fallback={null}><VideoGalleryHome /></Suspense>
-      </main>
+      <main className="flex-1">{parts.map((p, i) => <Fragment key={p.id}>{drawn[i]}</Fragment>)}</main>
       <Footer />
     </>
   );

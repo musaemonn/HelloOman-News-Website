@@ -5,8 +5,8 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, Search, MapPin, Calendar, X, Bell, PenLine } from "lucide-react";
-import { CATEGORIES } from "@/data/news";
 import Socials from "./Socials";
+import { menuLink, useSite } from "./SiteProvider";
 import { useTheme } from "./ThemeProvider";
 
 export default function Header() {
@@ -15,6 +15,7 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const router = useRouter();
+  const site = useSite();
   const pathname = usePathname();
   const currentPath = decodeURIComponent(pathname);
 
@@ -39,15 +40,18 @@ export default function Header() {
     }
   };
 
-  const scrollCategories = [
-    { name: "সর্বশেষ", link: "/" },
-    { name: "ওমান", link: "/category/ওমান" },
-    { name: "জাতীয়", link: "/category/বাংলাদেশ" },
-    { name: "রাজনীতি", link: "/category/রাজনীতি" },
-    { name: "আন্তর্জাতিক", link: "/category/আন্তর্জাতিক" },
-    { name: "অর্থনীতি", link: "/category/অর্থনীতি" },
-    { name: "খেলা", link: "/category/খেলাধুলা" },
-  ];
+  const scrollCategories = site.phone.map((m) => ({ name: m.name, link: m.category === "সর্বশেষ" ? "/" : menuLink(m) }));
+  const logo = (
+    site.logo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={site.logo} alt="হ্যালো প্রবাস" className="h-9 md:h-11 w-auto max-w-[200px] object-contain" />
+    ) : (
+      <>
+        <Image src="/images/logo.png" loading="eager" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
+        <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
+      </>
+    )
+  );
 
   return (
     <header className="sticky top-0 z-50 glass-header bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 relative">
@@ -84,8 +88,7 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex flex-col items-center shrink-0">
-            <Image src="/images/logo.png" loading="eager" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
-              <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
+            {logo}
           </Link>
 
           {/* Desktop Right Actions */}
@@ -147,7 +150,7 @@ export default function Header() {
           {scrollCategories.map((category, index) => {
             const isActive = currentPath === category.link || (currentPath === '/' && category.link === '/');
             return (
-              <li key={category.name}>
+              <li key={index}>
                 <Link 
                   href={category.link}
                   className={`text-[15px] font-medium transition-colors whitespace-nowrap pb-2 block ${isActive ? 'text-brand border-b-2 border-brand' : 'text-slate-600 dark:text-slate-400 hover:text-brand'}`}
@@ -164,16 +167,16 @@ export default function Header() {
       <nav className="hidden md:block border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
         <div className="container mx-auto px-4">
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 py-3">
-            {CATEGORIES.map((category) => {
-              const link = category === "প্রচ্ছদ" ? "/" : `/category/${category}`;
+            {site.wide.map((item, i) => {
+              const link = menuLink(item);
               const isActive = currentPath === link || (currentPath === '/' && link === '/');
               return (
-                <li key={category}>
+                <li key={i}>
                   <Link 
                     href={link}
                     className={`${isActive ? 'text-brand font-bold' : 'text-foreground/80 hover:text-brand font-medium'} transition-colors text-[15px]`}
                   >
-                    {category}
+                    {item.name}
                   </Link>
                 </li>
               );
@@ -216,8 +219,7 @@ export default function Header() {
           {/* Header */}
           <div className="p-5 flex justify-between items-center border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-brand/5 to-brand/10">
             <Link href="/" className="flex flex-col items-start" onClick={() => setIsMobileMenuOpen(false)}>
-              <Image src="/images/logo.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain dark:hidden" />
-              <Image src="/images/logo-dark.png" alt="হ্যালো প্রবাস" width={941} height={240} sizes="180px" className="h-9 md:h-11 w-auto object-contain hidden dark:block" />
+            {logo}
             </Link>
             <button 
               onClick={() => setIsMobileMenuOpen(false)} 
@@ -238,14 +240,14 @@ export default function Header() {
                 📰 সংবাদ বিভাগ
               </h3>
               <ul className="flex flex-col space-y-0.5">
-                {CATEGORIES.map((category) => (
-                  <li key={category}>
+                {site.wide.map((item, i) => (
+                  <li key={i}>
                     <Link 
-                      href={category === "প্রচ্ছদ" ? "/" : `/category/${category}`}
+                      href={menuLink(item)}
                       className="block px-5 py-3.5 text-[15px] font-medium border-b border-slate-100 dark:border-slate-800/50 hover:bg-brand/5 hover:text-brand transition-all active:bg-brand/10"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      {category}
+                      {item.name}
                     </Link>
                   </li>
                 ))}

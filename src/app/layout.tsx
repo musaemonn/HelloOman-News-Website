@@ -7,6 +7,11 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import NoZoom from "@/components/NoZoom";
 import BottomNav from "@/components/BottomNav";
 import LoadingBar from "@/components/LoadingBar";
+import { SiteProvider } from "@/components/SiteProvider";
+import { siteChrome } from "@/server/site-store";
+
+// Pages without news (about, contact...) are built once; look again each minute so a new logo, menu or footer reaches them.
+export const revalidate = 60;
 
 const hindSiliguri = Hind_Siliguri({
   weight: ["300", "400", "500", "600", "700"],
@@ -95,10 +100,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
-          {children}
-          <BottomNav />
-          <NoZoom />
-          <Suspense fallback={null}><LoadingBar /></Suspense>
+          <SiteProvider value={siteChrome()}>
+            {children}
+            <BottomNav />
+            <NoZoom />
+            <Suspense fallback={null}><LoadingBar /></Suspense>
+          </SiteProvider>
         </ThemeProvider>
       </body>
     </html>
